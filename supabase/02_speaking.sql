@@ -99,8 +99,18 @@ create policy "speakings delete" on public.speakings for delete to authenticated
 
 create index if not exists speakings_student_idx on public.speakings (student_id, status);
 
-grant select, insert, update, delete on public.speakings to authenticated;
-grant execute on function public.guard_speaking() to authenticated;
+-- quyền truy cập cho người dùng đã đăng nhập (mọi bảng của site)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+
+-- dự phòng: tài khoản tạo trước khi chạy schema tự tạo hồ sơ (luôn là học sinh)
+drop policy if exists "profiles insert own" on public.profiles;
+create policy "profiles insert own" on public.profiles for insert to authenticated
+  with check (id = auth.uid() and role = 'student');
+insert into public.profiles (id, email, full_name)
+select id, email, split_part(email, '@', 1) from auth.users
+on conflict (id) do nothing;
 
 -- 4. Kho file ghi âm + ảnh (riêng tư). Mỗi học sinh 1 thư mục = id của mình.
 insert into storage.buckets (id, name, public)
