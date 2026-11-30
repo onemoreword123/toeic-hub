@@ -132,7 +132,10 @@ function renderLogin(app) {
     if (!email.includes('@')) email = `${email}@${USERNAME_DOMAIN}`;
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
-      toast('Sai email hoặc mật khẩu', 'err');
+      const m = error.message || '';
+      toast(/invalid login/i.test(m) ? 'Sai tên đăng nhập/email hoặc mật khẩu'
+        : /not confirmed/i.test(m) ? 'Tài khoản chưa được xác nhận (Auto Confirm User)'
+        : m, 'err');
       btn.disabled = false;
       return;
     }
