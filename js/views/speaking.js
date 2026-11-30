@@ -12,6 +12,21 @@ export default async function speaking(main, params) {
   return list(main);
 }
 
+/** Thu nhỏ ảnh đề về tối đa 1280px, JPEG (~100–200 KB) trước khi tải lên */
+async function shrinkImage(file, maxSide = 1280) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k);
+    c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.82));
+  } catch {
+    return file;
+  }
+}
+
 async function signedUrl(path) {
   if (!path) return null;
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
@@ -82,8 +97,9 @@ async function list(main) {
       }).select('id,student_id'));
       const file = f.image.files[0];
       if (file && f.task_type.value === 'describe_picture') {
-        const path = `${row.student_id}/img-${row.id}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-        const up = await sb.storage.from(BUCKET).upload(path, file, { upsert: true, contentType: file.type });
+        const img = await shrinkImage(file);
+        const path = `${row.student_id}/img-${row.id}.jpg`;
+        const up = await sb.storage.from(BUCKET).upload(path, img, { upsert: true, contentType: 'image/jpeg' });
         if (up.error) toast('Không tải được ảnh: ' + up.error.message, 'err');
         else await q(sb.from('speakings').update({ image_path: path }).eq('id', row.id));
       }
@@ -251,7 +267,10 @@ function renderRecorder(main, s, task, head, audioUrl) {
 
   function startRecording() {
     chunks = [];
-    rec = new MediaRecorder(stream, MIME ? { mimeType: MIME } : undefined);
+    // 32 kbps: đủ rõ cho giọng nói, ~4 KB/giây (1 phút ≈ 240 KB)
+    const opts = { audioBitsPerSecond: 32000 };
+    if (MIME) opts.mimeType = MIME;
+    rec = new MediaRecorder(stream, opts);
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = onRecorded;
     rec.start();
