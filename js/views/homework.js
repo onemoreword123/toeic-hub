@@ -17,12 +17,12 @@ export default async function homework(main) {
       <details class="card" id="newBox">
         <summary><b>+ Giao bài mới</b></summary>
         <form class="stack" id="newHw">
-          <label>Tiêu đề <input name="title" required placeholder="VD: ETS Test 2 – Part 3 (câu 32–70)"></label>
+          <label>Tiêu đề <input name="title" required placeholder="VD: Class 1 – Exercise 12 + 14 (đọc to, tả tranh)"></label>
           <div class="row">
             <label>Kỹ năng <select name="skill">${Object.entries(SKILL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
             <label>Hạn nộp <input type="date" name="due_date"></label>
           </div>
-          <label>Hướng dẫn <textarea name="instructions" rows="4" placeholder="Yêu cầu cụ thể, link audio, số câu…"></textarea></label>
+          <label>Hướng dẫn <textarea name="instructions" rows="4" placeholder="Yêu cầu cụ thể, bài số mấy, link tài liệu…"></textarea></label>
           <div><button type="submit">Giao bài</button></div>
         </form>
       </details>` : ''}

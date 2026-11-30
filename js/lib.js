@@ -61,7 +61,7 @@ export function fmtDuration(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export const SKILL = { listening: '🎧 Listening', writing: '✍️ Writing', both: '🎧 + ✍️' };
+export const SKILL = { speaking: '🎤 Speaking', writing: '✍️ Writing', both: '🎤 + ✍️' };
 export const STATUS = {
   assigned: '<span class="tag">Chưa nộp</span>',
   draft: '<span class="tag">Nháp</span>',
@@ -101,9 +101,8 @@ export function formData(form) {
 /** Hoạt động trong N ngày gần nhất (để hiển thị chuỗi ngày học) */
 export async function loadActivity(studentId, days = 14) {
   const since = new Date(Date.now() - days * 86400000).toISOString();
-  const sinceDate = since.slice(0, 10);
-  const [logs, writings, hw] = await Promise.all([
-    q(sb.from('listening_logs').select('log_date').eq('student_id', studentId).gte('log_date', sinceDate)),
+  const [speaks, writings, hw] = await Promise.all([
+    q(sb.from('speakings').select('submitted_at,updated_at,attempts').eq('student_id', studentId).gte('updated_at', since)),
     q(sb.from('writings').select('submitted_at,updated_at,seconds_spent').eq('student_id', studentId).gte('updated_at', since)),
     q(sb.from('homework').select('submitted_at').eq('student_id', studentId).gte('submitted_at', since)),
   ]);
@@ -113,7 +112,7 @@ export async function loadActivity(studentId, days = 14) {
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0, 10);
   };
-  logs.forEach((l) => set.add(l.log_date));
+  speaks.forEach((s) => { if (s.attempts > 0) set.add(local(s.submitted_at || s.updated_at)); });
   writings.forEach((w) => { if (w.seconds_spent > 0) set.add(local(w.submitted_at || w.updated_at)); });
   hw.forEach((h) => h.submitted_at && set.add(local(h.submitted_at)));
   return set;

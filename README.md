@@ -1,13 +1,13 @@
 # 📘 TOEIC Hub
 
-Site nhẹ cho lớp TOEIC 1:1 (Listening + Writing): nhật ký buổi học, bài tập về nhà, viết bài + chấm điểm, nhật ký luyện nghe.
+Site nhẹ cho lớp TOEIC 1:1 (Speaking + Writing): nhật ký buổi học, bài tập về nhà, viết bài + chấm điểm, ghi âm bài nói + chấm điểm.
 HTML/JS thuần (không cần build) + Supabase, host miễn phí trên GitHub Pages.
 
 ## Tính năng
 - **Buổi học**: giáo viên ghi nội dung, từ vựng, ghi chú; học sinh tự viết tóm tắt sau mỗi buổi.
 - **Bài tập**: giao bài có hạn nộp (báo quá hạn), học sinh lưu nháp/nộp, giáo viên chấm điểm + nhận xét hoặc trả lại để sửa.
 - **Writing**: 3 dạng bài TOEIC (Q1–5, Q6–7, Q8), ngân hàng đề, khung viết **chặn dán (paste)**, tắt kiểm tra chính tả, đồng hồ chỉ chạy khi đang gõ, tự lưu. Giáo viên chấm theo thang ETS, sửa trực tiếp trên bài, nhận xét.
-- **Listening**: học sinh ghi kết quả từng Part / full test, ghi câu sai & từ mới; % đúng theo từng Part + biểu đồ tiến bộ; giáo viên nhận xét từng lần.
+- **Speaking**: 5 dạng bài TOEIC Speaking (Q1–2 đọc to, Q3–4 tả tranh, Q5–7, Q8–10, Q11). Ghi âm ngay trên trình duyệt với đồng hồ chuẩn bị + đồng hồ nói như thi thật (tự dừng khi hết giờ), ảnh đề cho Q3–4, bảng tự kiểm tra (ngắt nghỉ, ➚➘, trọng âm…), giáo viên nghe lại, chấm theo thang ETS và nhận xét.
 - **Tổng quan**: chuỗi ngày học liên tiếp 🔥, bài cần làm, bài cần chấm, nhận xét mới.
 
 ## Cài đặt
@@ -30,5 +30,5 @@ Site sẽ có tại `https://onemoreword123.github.io/toeic-hub/`.
 
 Sau đó, trong Supabase **Authentication → URL Configuration**, đặt **Site URL** = địa chỉ trên.
 
-## Thêm đề Writing
-Sửa `js/prompts.js`.
+## Thêm đề
+Writing: sửa `js/prompts.js`. Speaking: sửa `js/speaking-prompts.js`.

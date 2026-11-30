@@ -4,15 +4,15 @@ import dashboard from './views/dashboard.js';
 import lessons from './views/lessons.js';
 import homework from './views/homework.js';
 import writing from './views/writing.js';
-import listening from './views/listening.js';
+import speaking from './views/speaking.js';
 
-const routes = { '': dashboard, lessons, homework, writing, listening };
+const routes = { '': dashboard, lessons, homework, speaking, writing };
 const NAV = [
   ['', 'Tổng quan'],
   ['lessons', 'Buổi học'],
   ['homework', 'Bài tập'],
+  ['speaking', 'Speaking'],
   ['writing', 'Writing'],
-  ['listening', 'Listening'],
 ];
 
 async function boot() {
@@ -116,7 +116,7 @@ function renderLogin(app) {
   app.innerHTML = `
     <div class="center-card card">
       <h1>📘 TOEIC Hub</h1>
-      <p class="muted">Listening & Writing · lớp 1:1</p>
+      <p class="muted">Speaking & Writing · lớp 1:1</p>
       <form id="loginForm" class="stack">
         <label>Tên đăng nhập hoặc email <input name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Mật khẩu <input name="password" type="password" required autocomplete="current-password"></label>
