@@ -47,7 +47,8 @@ async function loadUser(user) {
   }
   if (error || !profile) {
     state.profile = null;
-    toast('Không tìm thấy hồ sơ. Bạn đã chạy supabase/schema.sql chưa?', 'err');
+    toast(error ? `Lỗi đọc hồ sơ: ${error.message}` : 'Không tìm thấy hồ sơ. Bạn đã chạy supabase/schema.sql chưa?', 'err');
+    console.error('profile load', error);
     return;
   }
   state.profile = profile;

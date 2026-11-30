@@ -336,6 +336,11 @@ drop policy if exists "listening delete" on public.listening_logs;
 create policy "listening delete" on public.listening_logs for delete to authenticated
   using (student_id = auth.uid() or public.is_teacher());
 
+-- Quyền truy cập cho người dùng đã đăng nhập (project Supabase mới không tự cấp)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+
 -- Indexes
 create index if not exists lessons_student_idx   on public.lessons (student_id, lesson_date desc);
 create index if not exists homework_student_idx  on public.homework (student_id, status);
