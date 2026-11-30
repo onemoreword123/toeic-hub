@@ -1,0 +1,136 @@
+import { sb, configured, state, isTeacher, $, esc, q, store, toast, runLeave } from './lib.js';
+import dashboard from './views/dashboard.js';
+import lessons from './views/lessons.js';
+import homework from './views/homework.js';
+import writing from './views/writing.js';
+import listening from './views/listening.js';
+
+const routes = { '': dashboard, lessons, homework, writing, listening };
+const NAV = [
+  ['', 'Tổng quan'],
+  ['lessons', 'Buổi học'],
+  ['homework', 'Bài tập'],
+  ['writing', 'Writing'],
+  ['listening', 'Listening'],
+];
+
+async function boot() {
+  const app = $('#app');
+  if (!configured) {
+    app.innerHTML = `<div class="center-card card">
+      <h1>📘 TOEIC Hub</h1>
+      <p>Chưa kết nối Supabase. Mở file <code>js/config.js</code> và dán <b>Project URL</b> và <b>anon key</b>
+      (Supabase → Project Settings → API).</p></div>`;
+    return;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) await loadUser(session.user).catch(() => {});
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      Object.assign(state, { user: null, profile: null, students: [], studentId: null });
+      route();
+    }
+  });
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+async function loadUser(user) {
+  state.user = user;
+  const { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error || !profile) {
+    state.profile = null;
+    toast('Không tìm thấy hồ sơ. Bạn đã chạy supabase/schema.sql chưa?', 'err');
+    return;
+  }
+  state.profile = profile;
+  if (isTeacher()) {
+    state.students = await q(sb.from('profiles').select('id,full_name,email,target_score')
+      .eq('role', 'student').order('full_name'));
+    const saved = store.get('studentId');
+    state.studentId = state.students.find((s) => s.id === saved)?.id || state.students[0]?.id || null;
+  }
+}
+
+function route() {
+  runLeave();
+  const app = $('#app');
+  if (!state.user || !state.profile) return renderLogin(app);
+
+  const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/');
+  const view = routes[name] || dashboard;
+  renderShell(app, routes[name] ? name : '');
+  const main = $('#main');
+
+  if (isTeacher() && !state.studentId) {
+    main.innerHTML = `<div class="card"><h2>Chưa có học sinh</h2>
+      <p>Vào Supabase → <b>Authentication → Users → Add user</b> để tạo tài khoản cho học sinh
+      (email + mật khẩu, tick <i>Auto Confirm User</i>). Sau đó tải lại trang này.</p></div>`;
+    return;
+  }
+  main.innerHTML = '<p class="muted">Đang tải…</p>';
+  Promise.resolve(view(main, params)).catch((e) => {
+    console.error(e);
+    main.innerHTML = `<div class="card"><p class="err">Có lỗi: ${esc(e.message || e)}</p></div>`;
+  });
+}
+
+function renderShell(app, active) {
+  const p = state.profile;
+  const studentPicker = isTeacher()
+    ? `<label class="picker">Học sinh:
+        <select id="studentSel">${state.students.map((s) =>
+          `<option value="${s.id}" ${s.id === state.studentId ? 'selected' : ''}>${esc(s.full_name || s.email)}</option>`).join('')}
+        </select></label>`
+    : '';
+  app.innerHTML = `
+    <header class="top">
+      <a class="brand" href="#/">📘 TOEIC Hub</a>
+      <nav>${NAV.map(([h, label]) =>
+        `<a href="#/${h}" class="${h === active ? 'active' : ''}">${label}</a>`).join('')}</nav>
+      <div class="who">
+        ${studentPicker}
+        <span class="me">${esc(p.full_name || p.email)}${isTeacher() ? ' <span class="tag">GV</span>' : ''}</span>
+        <button class="ghost small" id="logout">Đăng xuất</button>
+      </div>
+    </header>
+    <main id="main"></main>`;
+  $('#logout').onclick = () => sb.auth.signOut();
+  const sel = $('#studentSel');
+  if (sel) sel.onchange = () => {
+    state.studentId = sel.value;
+    store.set('studentId', sel.value);
+    route();
+  };
+}
+
+function renderLogin(app) {
+  app.innerHTML = `
+    <div class="center-card card">
+      <h1>📘 TOEIC Hub</h1>
+      <p class="muted">Listening & Writing · lớp 1:1</p>
+      <form id="loginForm" class="stack">
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Mật khẩu <input name="password" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Đăng nhập</button>
+        <p class="muted small">Chưa có tài khoản? Nhờ giáo viên tạo cho bạn.</p>
+      </form>
+    </div>`;
+  $('#loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    const { email, password } = Object.fromEntries(new FormData(e.target));
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      toast('Sai email hoặc mật khẩu', 'err');
+      btn.disabled = false;
+      return;
+    }
+    await loadUser(data.user).catch(() => {});
+    if (!state.profile) btn.disabled = false;
+    route();
+  };
+}
+
+boot();
