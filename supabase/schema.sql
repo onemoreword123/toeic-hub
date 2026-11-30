@@ -267,6 +267,10 @@ alter table public.listening_logs enable row level security;
 drop policy if exists "profiles select" on public.profiles;
 create policy "profiles select" on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_teacher());
+-- dự phòng: tài khoản tạo trước khi chạy schema tự tạo hồ sơ (luôn là học sinh)
+drop policy if exists "profiles insert own" on public.profiles;
+create policy "profiles insert own" on public.profiles for insert to authenticated
+  with check (id = auth.uid() and role = 'student');
 drop policy if exists "profiles update" on public.profiles;
 create policy "profiles update" on public.profiles for update to authenticated
   using (id = auth.uid() or public.is_teacher())

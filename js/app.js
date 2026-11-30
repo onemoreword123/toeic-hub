@@ -1,4 +1,5 @@
 import { sb, configured, state, isTeacher, $, esc, q, store, toast, runLeave } from './lib.js';
+import { USERNAME_DOMAIN } from './config.js';
 import dashboard from './views/dashboard.js';
 import lessons from './views/lessons.js';
 import homework from './views/homework.js';
@@ -37,7 +38,13 @@ async function boot() {
 
 async function loadUser(user) {
   state.user = user;
-  const { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  let { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (!error && !profile) {
+    // tài khoản tạo trước khi chạy schema → tự tạo hồ sơ học sinh
+    const name = (user.email || '').split('@')[0];
+    ({ data: profile, error } = await sb.from('profiles')
+      .insert({ id: user.id, email: user.email, full_name: name }).select().maybeSingle());
+  }
   if (error || !profile) {
     state.profile = null;
     toast('Không tìm thấy hồ sơ. Bạn đã chạy supabase/schema.sql chưa?', 'err');
@@ -110,7 +117,7 @@ function renderLogin(app) {
       <h1>📘 TOEIC Hub</h1>
       <p class="muted">Listening & Writing · lớp 1:1</p>
       <form id="loginForm" class="stack">
-        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Tên đăng nhập hoặc email <input name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Mật khẩu <input name="password" type="password" required autocomplete="current-password"></label>
         <button type="submit">Đăng nhập</button>
         <p class="muted small">Chưa có tài khoản? Nhờ giáo viên tạo cho bạn.</p>
@@ -120,7 +127,9 @@ function renderLogin(app) {
     e.preventDefault();
     const btn = e.target.querySelector('button');
     btn.disabled = true;
-    const { email, password } = Object.fromEntries(new FormData(e.target));
+    let { email, password } = Object.fromEntries(new FormData(e.target));
+    email = email.trim().toLowerCase();
+    if (!email.includes('@')) email = `${email}@${USERNAME_DOMAIN}`;
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
       toast('Sai email hoặc mật khẩu', 'err');
