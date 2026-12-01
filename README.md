@@ -4,6 +4,8 @@ Site nhẹ cho lớp TOEIC 1:1 (Speaking + Writing): nhật ký buổi học, b�
 HTML/JS thuần (không cần build) + Supabase, host miễn phí trên GitHub Pages.
 
 ## Tính năng
+- **Bài học** (dạy và học trên cùng một trang): nội dung bài trên lớp, bài tập tương tác (điền từ, chọn đáp án, viết lại câu, đánh dấu ngắt nghỉ / trọng âm, ngữ điệu ➚➘), nút **Kiểm tra** tự chấm, ô **📝 Ghi chú kiến thức** dưới mỗi bài tập (gom vào **Sổ tay**), màn hình giáo viên và học sinh đồng bộ trực tiếp.
+- **Homework chấm tự động**: giao từ trang bài học; học sinh nộp là có điểm ngay, xem đáp án ở câu sai. Đáp án nằm trong database (học sinh không đọc được). Bài nói trong homework chuyển sang trang Speaking để giáo viên chấm.
 - **Buổi học**: giáo viên ghi nội dung, từ vựng, ghi chú; học sinh tự viết tóm tắt sau mỗi buổi.
 - **Bài tập**: giao bài có hạn nộp (báo quá hạn), học sinh lưu nháp/nộp, giáo viên chấm điểm + nhận xét hoặc trả lại để sửa.
 - **Writing**: 3 dạng bài TOEIC (Q1–5, Q6–7, Q8), ngân hàng đề, khung viết **chặn dán (paste)**, tắt kiểm tra chính tả, đồng hồ chỉ chạy khi đang gõ, tự lưu. Giáo viên chấm theo thang ETS, sửa trực tiếp trên bài, nhận xét.
@@ -22,7 +24,8 @@ HTML/JS thuần (không cần build) + Supabase, host miễn phí trên GitHub P
    update public.profiles set role = 'teacher', full_name = 'Tên bạn' where email = 'email-cua-ban@gmail.com';
    update public.profiles set full_name = 'Tên học sinh', target_score = 750 where email = 'email-hoc-sinh@gmail.com';
    ```
-6. **Project Settings → API**: copy **Project URL** và **anon public key** → dán vào `js/config.js`.
+6. Chạy tiếp `supabase/03_lessons.sql` (bài học, ghi chú, homework tự chấm), rồi chạy **file đáp án** của từng bài học (giáo viên giữ riêng, không có trong repo).
+7. **Project Settings → API**: copy **Project URL** và **anon public key** → dán vào `js/config.js`.
 
 ### 2. GitHub Pages
 **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*, Branch = `main` / `(root)` → Save.
@@ -32,3 +35,7 @@ Sau đó, trong Supabase **Authentication → URL Configuration**, đặt **Site
 
 ## Thêm đề
 Writing: sửa `js/prompts.js`. Speaking: sửa `js/speaking-prompts.js`.
+
+## Thêm bài học mới
+1. Tạo `js/lessons/class-XX.js` (theo mẫu `class-01.js`) và thêm 1 dòng vào `js/lessons/index.js`; ảnh để trong `img/class-XX/`.
+2. Chạy file đáp án của bài đó trong Supabase SQL Editor (bảng `exercise_keys`).
