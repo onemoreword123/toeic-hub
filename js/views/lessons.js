@@ -6,7 +6,8 @@ export default async function lessons(main) {
     .order('lesson_date', { ascending: false }));
 
   main.innerHTML = `
-    <h1>Nhật ký buổi học</h1>
+    <p><a href="#/lessons">← Bài học</a></p>
+    <h1>🗓 Nhật ký buổi học</h1>
     ${isTeacher() ? `
       <details class="card" id="newBox">
         <summary><b>+ Thêm buổi học</b></summary>

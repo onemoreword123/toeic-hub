@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview</title><link rel="stylesheet" href="css/style.css"></head>
+<body><div id="app"></div><div id="toast"></div>
+<script type="module">
+import { TREE, esc } from './js/lib.js';
+import { loadLesson } from './js/lessons/index.js';
+import { renderBlocks, bindExercises, applyResults, readAnswers } from './js/exercise.js';
+const L = await loadLesson('class-01');
+const hw = location.hash === '#hw';
+document.getElementById('app').innerHTML = `
+<header class="top"><a class="brand" href="#">${TREE}<span>TOEIC Hub</span></a>
+<nav><a href="#">Tổng quan</a><a class="active" href="#">Bài học</a><a href="#">Bài tập</a><a href="#">Speaking</a><a href="#">Writing</a></nav>
+<div class="who"><span class="me">Jane <span class="tag">GV</span></span><button class="ghost small">Đăng xuất</button></div></header>
+<main><div class="lesson-head"><div><h1>🌳 ${esc(L.title)}</h1><p class="muted">${esc(L.subtitle)}</p></div><span class="live small on">● Trực tiếp</span></div>
+<div class="lesson" id="b">${renderBlocks(hw ? L.homework.blocks : L.blocks, { mode: hw ? 'hw' : 'class' })}</div></main>`;
+const b = document.getElementById('b');
+bindExercises(b, { oncheck(ex) { const el = b.querySelector(`[data-ex="${ex}"]`); const a = readAnswers(el); const r = {}; Object.keys(a).forEach((k, i) => r[k] = { ok: i % 2 === 0, answer: 'demo answer' }); applyResults(el, r); console.log(ex, a); } });
+</script></body></html>

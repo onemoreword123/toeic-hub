@@ -1,15 +1,16 @@
-import { sb, configured, state, isTeacher, $, esc, q, store, toast, runLeave } from './lib.js';
+import { sb, configured, state, isTeacher, $, esc, q, store, toast, runLeave, TREE } from './lib.js';
 import { USERNAME_DOMAIN } from './config.js';
 import dashboard from './views/dashboard.js';
-import lessons from './views/lessons.js';
+import log from './views/lessons.js';
+import classes from './views/classes.js';
 import homework from './views/homework.js';
 import writing from './views/writing.js';
 import speaking from './views/speaking.js';
 
-const routes = { '': dashboard, lessons, homework, speaking, writing };
+const routes = { '': dashboard, lessons: classes, log, homework, speaking, writing };
 const NAV = [
   ['', 'Tổng quan'],
-  ['lessons', 'Buổi học'],
+  ['lessons', 'Bài học'],
   ['homework', 'Bài tập'],
   ['speaking', 'Speaking'],
   ['writing', 'Writing'],
@@ -19,7 +20,7 @@ async function boot() {
   const app = $('#app');
   if (!configured) {
     app.innerHTML = `<div class="center-card card">
-      <h1>📘 TOEIC Hub</h1>
+      <h1>🌳 TOEIC Hub</h1>
       <p>Chưa kết nối Supabase. Mở file <code>js/config.js</code> và dán <b>Project URL</b> và <b>anon key</b>
       (Supabase → Project Settings → API).</p></div>`;
     return;
@@ -67,7 +68,7 @@ function route() {
 
   const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/');
   const view = routes[name] || dashboard;
-  renderShell(app, routes[name] ? name : '');
+  renderShell(app, name === 'log' ? 'lessons' : routes[name] ? name : '');
   const main = $('#main');
 
   if (isTeacher() && !state.studentId) {
@@ -93,7 +94,7 @@ function renderShell(app, active) {
     : '';
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#/">📘 TOEIC Hub</a>
+      <a class="brand" href="#/">${TREE}<span>TOEIC Hub</span></a>
       <nav>${NAV.map(([h, label]) =>
         `<a href="#/${h}" class="${h === active ? 'active' : ''}">${label}</a>`).join('')}</nav>
       <div class="who">
@@ -115,8 +116,9 @@ function renderShell(app, active) {
 function renderLogin(app) {
   app.innerHTML = `
     <div class="center-card card">
-      <h1>📘 TOEIC Hub</h1>
-      <p class="muted">Speaking & Writing · lớp 1:1</p>
+      <div class="login-logo">${TREE}</div>
+      <h1>TOEIC Hub</h1>
+      <p class="muted">Speaking & Writing · lớp 1:1 · mỗi ngày lớn thêm một chút 🌱</p>
       <form id="loginForm" class="stack">
         <label>Tên đăng nhập hoặc email <input name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Mật khẩu <input name="password" type="password" required autocomplete="current-password"></label>

@@ -1,7 +1,12 @@
 import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, dueLabel, SKILL, STATUS, toast, formData,
-  wordCount, $, $$ } from '../lib.js';
+  wordCount, onLeave, $, $$ } from '../lib.js';
+import { loadLesson } from '../lessons/index.js';
+import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, setReadOnly,
+  isGraded, gradedCount, exercisesOf } from '../exercise.js';
+import { openSpeaking } from './speaking.js';
 
-export default async function homework(main) {
+export default async function homework(main, params = []) {
+  if (params[0]) return run(main, params[0]);
   const rows = await q(sb.from('homework').select('*').eq('student_id', sid())
     .order('due_date', { ascending: true, nullsFirst: false }).order('created_at'));
 
@@ -67,7 +72,8 @@ export default async function homework(main) {
     e.preventDefault();
     const action = e.submitter?.value;
     const d = formData(f);
-    const patch = { feedback: d.feedback, score: d.score === '' ? null : Number(d.score) };
+    const patch = { feedback: d.feedback };
+    if ('score' in d) patch.score = d.score === '' ? null : Number(d.score);
     if (action === 'return') patch.status = 'assigned';
     else patch.status = 'graded';
     await q(sb.from('homework').update(patch).eq('id', f.dataset.id));
@@ -88,7 +94,8 @@ function item(h) {
     <summary>
       <b>${esc(h.title)}</b> ${SKILL[h.skill]} ${STATUS[h.status]}
       ${h.status === 'assigned' ? dueLabel(h.due_date) : ''}
-      ${h.status === 'graded' && h.score !== null ? `<span class="tag green">Điểm: ${esc(h.score)}</span>` : ''}
+      ${h.status === 'graded' && h.score !== null ? `<span class="tag green">Điểm: ${esc(h.score)}${h.auto_total ? `/${h.auto_total}` : ''}</span>` : ''}
+      ${h.lesson_id ? '<span class="tag">tự chấm</span>' : ''}
     </summary>
     ${h.instructions ? `<div class="instructions">${nl2br(h.instructions)}</div>` : ''}
     <p class="muted small">Giao ngày ${fmtDate(h.created_at)}${h.due_date ? ` · hạn ${fmtDate(h.due_date)}` : ''}
@@ -99,6 +106,7 @@ function item(h) {
 }
 
 function body(h) {
+  if (h.lesson_id) return lessonBody(h);
   // học sinh đang làm
   if (!isTeacher() && h.status === 'assigned') {
     return `<form class="submit-hw stack" data-id="${h.id}">
@@ -123,4 +131,130 @@ function body(h) {
   if (isTeacher()) return h.submission ? `${sub}<p class="muted small">(bản nháp học sinh đang làm)</p>` : '';
   return `${sub}${h.status === 'graded'
     ? `<h4>Nhận xét của giáo viên</h4><div class="feedback">${nl2br(h.feedback) || '<span class="muted">—</span>'}</div>` : ''}`;
+}
+
+// ------------------------------------------------------------------ homework gắn bài học (chấm tự động)
+function lessonBody(h) {
+  const open = `<p><a class="btn${h.status === 'assigned' && !isTeacher() ? '' : ' ghost'}" href="#/homework/${h.id}">${
+    h.status === 'graded' ? 'Xem bài làm & đáp án' : isTeacher() ? 'Xem bài học sinh đang làm' : 'Làm bài →'}</a></p>`;
+  const score = h.status === 'graded'
+    ? `<p class="big-score">${h.score}/${h.auto_total} <span class="muted small">câu đúng (chấm tự động)</span></p>` : '';
+  if (isTeacher()) {
+    return `${open}${score}
+      <form class="grade-hw stack" data-id="${h.id}">
+        <label>Nhận xét <textarea name="feedback" rows="3">${esc(h.feedback)}</textarea></label>
+        <div><button type="submit" value="grade" ${h.status === 'graded' ? '' : 'disabled title="Chờ học sinh nộp bài"'}>Lưu nhận xét</button>
+          ${h.status === 'graded' ? '<button type="submit" value="return" class="ghost">Cho làm lại</button>' : ''}</div>
+      </form>`;
+  }
+  return `${open}${score}${h.status === 'graded' && h.feedback
+    ? `<h4>Nhận xét của giáo viên</h4><div class="feedback">${nl2br(h.feedback)}</div>` : ''}`;
+}
+
+async function run(main, id) {
+  const h = await q(sb.from('homework').select('*').eq('id', id).single());
+  if (!h.lesson_id) { location.hash = '#/homework'; return; }
+  const L = await loadLesson(h.lesson_id);
+  if (!L?.homework) { main.innerHTML = '<div class="card">Không tìm thấy nội dung bài tập.</div>'; return; }
+  const blocks = L.homework.blocks;
+  const exs = exercisesOf(blocks);
+  const graded = h.status === 'graded';
+  const canEdit = !graded && !isTeacher();
+  const prompts = exs.filter((e) => e.speak).map((e) => e.speak.prompt);
+  const speaks = prompts.length
+    ? await q(sb.from('speakings').select('id,prompt,status,score,max_score').eq('student_id', h.student_id).in('prompt', prompts))
+    : [];
+  const answers = h.answers || {};
+  const total = exs.filter(isGraded).reduce((n, e) => n + gradedCount(e), 0);
+
+  main.innerHTML = `
+    <p><a href="#/homework">← Bài tập về nhà</a> · <a href="#/lessons/${L.id}">Xem lại ${esc(L.title)}</a></p>
+    <h1>🏡 ${esc(h.title)} ${STATUS[h.status]}</h1>
+    ${graded ? `<div class="card result-banner">
+        <div class="big-score">${h.score}/${h.auto_total}</div>
+        <div>câu đúng · chấm tự động lúc ${fmtDate(h.graded_at)}. Ô đỏ có đáp án đúng ở bên cạnh.</div>
+        ${h.feedback ? `<div class="feedback" style="margin-top:.6rem"><b>Nhận xét:</b><br>${nl2br(h.feedback)}</div>` : ''}
+      </div>` : `<p class="muted">${h.due_date ? `Hạn nộp: ${dueLabel(h.due_date)} · ` : ''}${total} câu chấm tự động. Bài làm tự lưu.</p>`}
+    <div class="lesson" id="hwBody">${renderBlocks(blocks, { mode: 'hw' })}</div>
+    ${canEdit ? `<div class="card submit-bar">
+        <span id="progress" class="muted"></span>
+        <span class="muted small" id="saveState"></span>
+        <button id="submitHw">Nộp bài</button>
+      </div>` : ''}`;
+
+  const body = $('#hwBody');
+  const exEl = (ex) => body.querySelector(`[data-ex="${CSS.escape(ex)}"]`);
+  exs.forEach((e) => {
+    const el = exEl(e.id);
+    fillAnswers(el, answers[e.id] || {});
+    if (graded) applyResults(el, h.results?.[e.id]);
+  });
+  if (!canEdit) setReadOnly(body, true);
+
+  exs.filter((e) => e.speak).forEach((e) => {
+    const sp = speaks.find((x) => x.prompt === e.speak.prompt);
+    const tag = exEl(e.id).querySelector('.speak-status');
+    if (tag) tag.innerHTML = sp ? `${STATUS[sp.status]}${sp.status === 'graded' ? ` <span class="tag green">${sp.score}/${sp.max_score}</span>` : ''}`
+      : '<span class="tag orange">Chưa ghi âm</span>';
+  });
+
+  const collect = () => {
+    const all = {};
+    exs.forEach((e) => {
+      const a = readAnswers(exEl(e.id));
+      if (Object.keys(a).length) all[e.id] = a;
+    });
+    return all;
+  };
+  const answered = () => exs.filter(isGraded).reduce((n, e) => {
+    const a = readAnswers(exEl(e.id));
+    return n + Object.keys(a).length;
+  }, 0);
+  const showProgress = () => { const p = $('#progress'); if (p) p.textContent = `Đã làm ${answered()}/${total} câu`; };
+  showProgress();
+
+  let timer = null, dirty = false;
+  const save = async () => {
+    clearTimeout(timer);
+    if (!dirty) return;
+    dirty = false;
+    const { error } = await sb.from('homework').update({ answers: collect() }).eq('id', h.id);
+    const s = $('#saveState');
+    if (error) toast(error.message, 'err');
+    else if (s) s.textContent = 'Đã lưu ✓';
+  };
+
+  bindExercises(body, {
+    onchange() {
+      if (!canEdit) return;
+      dirty = true;
+      const s = $('#saveState');
+      if (s) s.textContent = 'Đang lưu…';
+      showProgress();
+      clearTimeout(timer);
+      timer = setTimeout(save, 1000);
+    },
+    onspeak(ex) {
+      const spec = exs.find((e) => e.id === ex).speak;
+      save();
+      openSpeaking({ task_type: spec.task_type, prompt: spec.prompt, image_path: spec.image || null });
+    },
+  });
+  onLeave(() => { save(); });
+
+  const btn = $('#submitHw');
+  if (btn) btn.onclick = async () => {
+    const left = total - answered();
+    const notRecorded = exs.filter((e) => e.speak && !speaks.some((x) => x.prompt === e.speak.prompt)).length;
+    const warn = [left > 0 ? `Còn ${left} câu chưa làm.` : '', notRecorded ? `Còn ${notRecorded} bài nói chưa ghi âm.` : '']
+      .filter(Boolean).join('\n');
+    if (!confirm(`${warn ? warn + '\n\n' : ''}Nộp bài? Hệ thống sẽ chấm ngay và em không sửa được nữa.`)) return;
+    btn.disabled = true;
+    clearTimeout(timer);
+    dirty = false;
+    const { data, error } = await sb.rpc('submit_homework', { p_homework: h.id, p_answers: collect() });
+    if (error) { btn.disabled = false; return toast(error.message, 'err'); }
+    toast(`Đã nộp! Đúng ${data.score}/${data.total} câu 🌟`);
+    run(main, id);
+  };
 }

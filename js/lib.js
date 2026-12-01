@@ -61,6 +61,18 @@ export function fmtDuration(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/** Logo cây (SVG tự vẽ) */
+export const TREE = `<svg class="tree" viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M29 40h6v17a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z" fill="#8b5a2b"/>
+  <path d="M32 47l-7-6M32 50l8-7" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="24" r="17" fill="#15803d"/>
+  <circle cx="19" cy="31" r="11" fill="#166534"/>
+  <circle cx="45" cy="31" r="11" fill="#166534"/>
+  <circle cx="26" cy="15" r="9" fill="#22c55e"/>
+  <circle cx="39" cy="17" r="8" fill="#4ade80"/>
+  <circle cx="24" cy="26" r="2.2" fill="#bbf7d0"/><circle cx="40" cy="28" r="1.8" fill="#bbf7d0"/>
+</svg>`;
+
 export const SKILL = { speaking: '🎤 Speaking', writing: '✍️ Writing', both: '🎤 + ✍️' };
 export const STATUS = {
   assigned: '<span class="tag">Chưa nộp</span>',
@@ -101,10 +113,11 @@ export function formData(form) {
 /** Hoạt động trong N ngày gần nhất (để hiển thị chuỗi ngày học) */
 export async function loadActivity(studentId, days = 14) {
   const since = new Date(Date.now() - days * 86400000).toISOString();
-  const [speaks, writings, hw] = await Promise.all([
+  const [speaks, writings, hw, prog] = await Promise.all([
     q(sb.from('speakings').select('submitted_at,updated_at,attempts').eq('student_id', studentId).gte('updated_at', since)),
     q(sb.from('writings').select('submitted_at,updated_at,seconds_spent').eq('student_id', studentId).gte('updated_at', since)),
     q(sb.from('homework').select('submitted_at').eq('student_id', studentId).gte('submitted_at', since)),
+    q(sb.from('lesson_progress').select('updated_at').eq('student_id', studentId).gte('updated_at', since)),
   ]);
   const set = new Set();
   const local = (iso) => {
@@ -115,6 +128,7 @@ export async function loadActivity(studentId, days = 14) {
   speaks.forEach((s) => { if (s.attempts > 0) set.add(local(s.submitted_at || s.updated_at)); });
   writings.forEach((w) => { if (w.seconds_spent > 0) set.add(local(w.submitted_at || w.updated_at)); });
   hw.forEach((h) => h.submitted_at && set.add(local(h.submitted_at)));
+  prog.forEach((p) => set.add(local(p.updated_at)));
   return set;
 }
 
@@ -133,5 +147,5 @@ export function activityStrip(set, days = 14) {
     cells.unshift(`<span class="day ${on ? 'on' : ''}" title="${fmtDate(key)}">${new Date(key + 'T00:00:00').getDate()}</span>`);
   }
   return `<div class="strip">${cells.join('')}</div>
-    <p class="streak">${streak > 0 ? `🔥 Chuỗi <b>${streak}</b> ngày liên tiếp` : 'Hôm nay bắt đầu một chuỗi mới nhé!'}</p>`;
+    <p class="streak">${streak > 0 ? `🌱 Chuỗi <b>${streak}</b> ngày học liên tiếp` : 'Hôm nay bắt đầu một chuỗi mới nhé!'}</p>`;
 }

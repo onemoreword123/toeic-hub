@@ -7,6 +7,17 @@ const MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
   .find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || '';
 const extOf = (type) => (type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm');
 
+/** Mở bài nói từ bài học/homework: dùng lại bài cũ cùng đề nếu đã có, nếu chưa thì tạo mới */
+export async function openSpeaking({ task_type, prompt, image_path }) {
+  const existing = await q(sb.from('speakings').select('id').eq('student_id', sid()).eq('prompt', prompt)
+    .order('created_at', { ascending: false }).limit(1));
+  if (existing[0]) { location.hash = `#/speaking/${existing[0].id}`; return; }
+  const [row] = await q(sb.from('speakings').insert({
+    student_id: sid(), task_type, prompt, image_path: image_path || null,
+  }).select('id'));
+  location.hash = `#/speaking/${row.id}`;
+}
+
 export default async function speaking(main, params) {
   if (params[0]) return attempt(main, params[0]);
   return list(main);
@@ -29,6 +40,7 @@ async function shrinkImage(file, maxSide = 1280) {
 
 async function signedUrl(path) {
   if (!path) return null;
+  if (path.startsWith('img/')) return path; // ảnh bài học có sẵn trên site
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
   if (error) { console.error(error); return null; }
   return data.signedUrl;
@@ -121,7 +133,7 @@ async function attempt(main, id) {
   const editable = s.status === 'draft';
 
   const head = `
-    <p><a href="#/speaking">← Tất cả bài nói</a></p>
+    <p><a href="#/speaking" id="backLink">← Quay lại</a></p>
     <h1>${task.label} ${STATUS[s.status]}</h1>
     <div class="card prompt">
       <div class="muted small">Đề bài${s.assigned_by_teacher ? ' (giáo viên giao)' : ''}</div>
@@ -130,7 +142,11 @@ async function attempt(main, id) {
       <p class="muted small">💡 ${esc(task.hint)}</p>
     </div>`;
 
-  if (editable) return renderRecorder(main, s, task, head, audioUrl);
+  const bindBack = () => {
+    const bl = $('#backLink');
+    if (bl && history.length > 1) bl.onclick = (e) => { e.preventDefault(); history.back(); };
+  };
+  if (editable) { renderRecorder(main, s, task, head, audioUrl); bindBack(); return; }
 
   const checks = Array.isArray(s.self_check) ? s.self_check : [];
   main.innerHTML = `${head}
@@ -152,6 +168,7 @@ async function attempt(main, id) {
     ${isTeacher() ? gradeForm(s, task) : ''}`;
 
   if (isTeacher()) bindGrade(main, s);
+  bindBack();
 }
 
 function gradeForm(s, task) {
@@ -192,7 +209,7 @@ function bindGrade(main, s) {
 
 async function deleteAttempt(s) {
   if (!confirm('Xóa bài nói này (cả bản ghi âm)?')) return;
-  const paths = [s.audio_path, s.image_path].filter(Boolean);
+  const paths = [s.audio_path, s.image_path].filter((p) => p && !p.startsWith('img/'));
   if (paths.length) await sb.storage.from(BUCKET).remove(paths);
   await q(sb.from('speakings').delete().eq('id', s.id));
   location.hash = '#/speaking';

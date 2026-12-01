@@ -1,10 +1,11 @@
 import { sb, q, sid, isTeacher, currentStudent, esc, fmtDate, dueLabel, SKILL,
   loadActivity, activityStrip } from '../lib.js';
+import { LESSONS } from '../lessons/index.js';
 
 export default async function dashboard(main) {
   const id = sid();
   const st = currentStudent();
-  const [hw, writings, lastLesson, speaks, activity] = await Promise.all([
+  const [hw, writings, lastLesson, speaks, activity, lastProg] = await Promise.all([
     q(sb.from('homework').select('*').eq('student_id', id).order('due_date', { ascending: true, nullsFirst: false })),
     q(sb.from('writings').select('id,task_type,prompt,status,score,max_score,feedback,graded_at,submitted_at,updated_at')
       .eq('student_id', id).order('updated_at', { ascending: false }).limit(30)),
@@ -12,7 +13,10 @@ export default async function dashboard(main) {
     q(sb.from('speakings').select('id,task_type,prompt,status,score,max_score,graded_at,submitted_at,updated_at')
       .eq('student_id', id).order('updated_at', { ascending: false }).limit(30)),
     loadActivity(id),
+    q(sb.from('lesson_progress').select('lesson_id,updated_at').eq('student_id', id)
+      .order('updated_at', { ascending: false }).limit(1)),
   ]);
+  const cur = LESSONS.find((l) => l.id === lastProg[0]?.lesson_id) || LESSONS[LESSONS.length - 1];
 
   const todo = hw.filter((h) => h.status === 'assigned');
   const drafts = writings.filter((w) => w.status === 'draft');
@@ -41,11 +45,16 @@ export default async function dashboard(main) {
     ${hello}
     <p class="muted">${st?.target_score ? `Mục tiêu: <b>${st.target_score}</b> điểm TOEIC` : ''}</p>
 
+    ${cur ? `<a class="card lesson-cta" href="#/lessons/${cur.id}">
+      <span class="cta-icon">🌳</span>
+      <span><b>${lastProg[0] ? 'Tiếp tục' : 'Bắt đầu'}: ${esc(cur.title)}</b><br><span class="muted small">${esc(cur.subtitle)}</span></span>
+      <span class="cta-go">→</span></a>` : ''}
+
     <div class="grid">
       <section class="card">
         <h3>7–14 ngày qua</h3>
         ${activityStrip(activity)}
-        <p class="muted small">Ô màu = ngày có ghi âm Speaking, viết bài hoặc nộp bài tập.</p>
+        <p class="muted small">Ô xanh = ngày có học bài, ghi âm, viết bài hoặc nộp bài tập.</p>
       </section>
 
       <section class="card">
@@ -69,7 +78,7 @@ export default async function dashboard(main) {
     <section class="card">
       <h3>Bài tập chưa nộp (${todo.length})</h3>
       ${todo.length === 0 ? '<p class="muted">Không còn bài nào 🎉</p>' : `<ul class="list">
-        ${todo.map((h) => `<li><a href="#/homework">${esc(h.title)}</a> ${SKILL[h.skill]} ${dueLabel(h.due_date)}</li>`).join('')}
+        ${todo.map((h) => `<li><a href="${h.lesson_id ? `#/homework/${h.id}` : '#/homework'}">${esc(h.title)}</a> ${SKILL[h.skill]} ${dueLabel(h.due_date)}</li>`).join('')}
       </ul>`}
       ${speakTodo.length ? `<p>🎤 ${speakTodo.length} bài nói chưa nộp: ${speakTodo.slice(0, 3).map((s) =>
         `<a href="#/speaking/${s.id}">${esc(s.prompt.split('\n')[0].slice(0, 40) || 'bài nói')}</a>`).join(', ')}</p>` : ''}
