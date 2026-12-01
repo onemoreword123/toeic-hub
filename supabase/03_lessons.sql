@@ -167,3 +167,14 @@ begin
     alter publication supabase_realtime add table public.lesson_progress;
   end if;
 end $$;
+
+-- 8. Chỉ người đã đăng nhập mới gọi được các hàm (đã áp dụng trên project)
+revoke execute on function public.check_exercise(text, text, jsonb) from public, anon;
+revoke execute on function public.submit_homework(uuid, jsonb) from public, anon;
+revoke execute on function public.is_teacher() from public, anon;
+revoke execute on function public.acting_as_student() from public, anon;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+grant execute on function public.check_exercise(text, text, jsonb) to authenticated;
+grant execute on function public.submit_homework(uuid, jsonb) to authenticated;
+grant execute on function public.is_teacher() to authenticated;
+grant execute on function public.acting_as_student() to authenticated;
