@@ -1,6 +1,6 @@
-// Danh sách bài học. Thêm bài mới: tạo file class-XX.js rồi thêm 1 dòng ở đây.
+// Danh sách bài học. Thêm bài mới: tạo file lesson-XX.js rồi thêm 1 dòng ở đây.
 export const LESSONS = [
-  { id: 'class-01', title: 'Class 1', subtitle: 'Office & meetings · Tả tranh · Đọc to (Q1–4)', load: () => import('./class-01.js') },
+  { id: 'lesson-01', title: 'Lesson 1', subtitle: 'Read aloud (Q1–2) · Âm cuối -s / -ed · Trọng âm', load: () => import('./lesson-01.js') },
 ];
 
 const cache = {};

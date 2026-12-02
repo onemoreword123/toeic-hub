@@ -252,6 +252,38 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .mk.ro .click { cursor: default; }
 .mk.ro .gap:not(.on) { width: .3em; }
 
+/* phát âm 🔊 */
+.say-btn { background: transparent; border: 1px solid #bfe3cb; color: var(--brand); padding: .05rem .35rem; font-size: .85rem;
+  border-radius: 99px; line-height: 1.3; vertical-align: middle; margin: 0 .15rem; font-weight: 400; }
+.say-btn:hover { background: var(--brand-soft); }
+.say-btn.model { padding: .28rem .65rem; border-color: var(--brand); }
+.say { cursor: pointer; border-bottom: 1px dotted var(--brand); }
+.say:hover { background: var(--brand-soft); }
+.say.chip { border: 1px solid #bfe3cb; border-radius: 99px; padding: 0 .5rem; margin: 0 .1rem; }
+.it.vocab span .say-btn { margin-left: .2rem; }
+.sortit { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.sortit .word { min-width: 6.5rem; font-weight: 600; }
+.syllit { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.syllit .num { color: var(--muted); min-width: 1.6rem; }
+.syl { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: .1rem .2rem; background: #fff; }
+.syl .dash { color: var(--muted); }
+.syl .sy { background: transparent; color: var(--text); border: 0; padding: .1rem .3rem; font-weight: 500; border-radius: 5px; }
+.syl .sy:hover { background: var(--brand-soft); }
+.syl .sy.on { background: var(--brand); color: #fff; text-transform: uppercase; font-weight: 800; }
+.syl.ok { border-color: var(--green); background: #ecfdf3; }
+.syl.bad { border-color: var(--red); background: #fff1f1; }
+.syl.ro .sy { cursor: default; }
+.it.line { line-height: 1.8; }
+.ex-intro { background: #f6fbf7; border-radius: 8px; padding: .5rem .8rem; }
+.lp-list { display: flex; flex-direction: column; gap: .45rem; }
+.lp { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.lp .num { min-width: 1.6rem; color: var(--muted); }
+.lp-opt.ok { background: #dcfce7; border-color: var(--green); color: var(--green); }
+.lp-opt.bad { background: #fde4e4; border-color: var(--red); color: var(--red); }
+.reveal { margin-top: .6rem; font-size: .92rem; }
+.reveal summary { color: var(--brand); font-weight: 600; }
+.mk[data-mode="circle"] .w.on { text-decoration: none; font-weight: 700; color: var(--red); outline: 2px solid var(--red); outline-offset: 1px; border-radius: 999px; }
+
 /* ghi chú kiến thức */
 .knote { margin-top: .7rem; border-top: 1px dashed var(--line); padding-top: .5rem; }
 .knote summary { color: var(--brand); font-weight: 600; font-size: .9rem; }

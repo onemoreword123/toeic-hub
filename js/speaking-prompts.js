@@ -5,13 +5,13 @@ export const TASKS = {
   read_aloud: {
     label: 'Q1–2 · Đọc to đoạn văn',
     prep: 45, speak: 45, max: 3,
-    hint: 'Đánh dấu chỗ ngắt ( / ), từ cần nhấn và ngữ điệu ➚ ➘ trong 45 giây chuẩn bị, rồi đọc trong 45 giây.',
+    hint: '45 giây chuẩn bị: khoanh đuôi -s / -ed → tìm 3–4 từ dài, đọc thầm đúng trọng âm → đọc thầm cả đoạn. Rồi đọc chậm, rõ trong 45 giây.',
     check: [
-      'Em ngắt nghỉ ở dấu phẩy, dấu chấm, dấu hai chấm',
-      'Danh sách A, B, and C: lên ➚, lên ➚, xuống ➘',
-      'Giọng xuống ➘ ở cuối câu kể',
-      'Em nhấn các từ quan trọng (danh từ, động từ, số, tên riêng)',
-      'Không ngắt giữa cụm từ hoặc giữa tên và chức danh',
+      'Em đọc rõ mọi đuôi -s / -ed',
+      'Em nhấn đúng trọng âm từ dài',
+      'Em đọc xong trong 45 giây',
+      'Em ngắt nghỉ ở dấu phẩy, dấu chấm',
+      'Đọc sai thì đọc tiếp, không quay lại đầu câu',
     ],
   },
   describe_picture: {

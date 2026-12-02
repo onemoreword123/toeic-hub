@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview</title><link rel="stylesheet" href="css/style.css?v=4"></head>
+<body><div id="app"></div><div id="toast"></div>
+<script type="module">
+import { esc } from './js/lib.js?p=4';
+import { loadLesson } from './js/lessons/index.js?p=4';
+import { renderBlocks, bindExercises, applyResults, readAnswers } from './js/exercise.js?p=4';
+const L = await loadLesson('lesson-01');
+const hw = location.hash === '#hw';
+document.getElementById('app').innerHTML = `<main><h1>${esc(L.title)}</h1>
+<div class="lesson" id="b">${renderBlocks(hw ? L.homework.blocks : L.blocks, { mode: hw ? 'hw' : 'class' })}</div></main>`;
+const b = document.getElementById('b');
+window.__said = [];
+bindExercises(b, { oncheck(ex) { const el = b.querySelector(`[data-ex="${ex}"]`); const a = readAnswers(el); const r = {}; Object.keys(a).forEach((k, i) => r[k] = { ok: i % 2 === 0, answer: '2' }); applyResults(el, r); document.title = JSON.stringify(a); } });
+</script></body></html>
