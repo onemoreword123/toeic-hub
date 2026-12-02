@@ -90,6 +90,8 @@ export function mountMemo({ lessonId, studentId }) {
       <span class="memo-rz e" data-dir="e" title="Kéo để đổi độ rộng"></span>
       <span class="memo-rz s" data-dir="s" title="Kéo để đổi chiều cao"></span>
       <span class="memo-rz se" data-dir="se" title="Kéo để đổi kích thước"></span>
+      <span class="memo-rz w" data-dir="w" title="Kéo để đổi độ rộng"></span>
+      <span class="memo-rz sw" data-dir="sw" title="Kéo để đổi kích thước"></span>
     </div>
     <button type="button" class="memo-fab" title="Mở ghi chú">📝</button>`;
   document.body.appendChild(wrap);
@@ -163,10 +165,16 @@ export function mountMemo({ lessonId, studentId }) {
     const dir = h.dataset.dir;
     track(h, e, (ev) => {
       if (dir.includes('e')) size.w = Math.round(ev.clientX - r.left);
+      if (dir.includes('w')) {
+        size.w = Math.max(MIN_W, Math.round(r.right - ev.clientX));
+        pos = { x: r.right - size.w, y: r.top };
+        panel.style.left = pos.x + 'px';
+      }
       if (dir.includes('s')) size.h = Math.round(ev.clientY - r.top);
-      if (!dir.includes('e')) size.w = size.w || Math.round(r.width);
+      if (!size.w) size.w = Math.round(r.width);
       applySize();
     }, () => {
+      store.set(posKey, JSON.stringify(pos));
       size = { w: panel.offsetWidth, h: panel.classList.contains('sized') ? panel.offsetHeight : null };
       store.set(sizeKey, JSON.stringify(size));
       place();
