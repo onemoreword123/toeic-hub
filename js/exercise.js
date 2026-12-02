@@ -232,7 +232,7 @@ export function setReadOnly(root, ro) {
 }
 
 /**
- * Gắn sự kiện. handlers: onchange(exId), oncheck(exId), onreset(exId), onspeak(exId), onnote(exId, text)
+ * Gắn sự kiện. handlers: onchange(exId), oncheck(exId), onreset(exId), onspeak(exId)
  */
 export function bindExercises(root, h) {
   root.addEventListener('click', (e) => {
@@ -289,7 +289,6 @@ export function bindExercises(root, h) {
   root.addEventListener('input', (e) => {
     const exEl = e.target.closest('[data-ex]');
     if (!exEl) return;
-    if (e.target.matches('[data-note]')) h.onnote?.(exEl.dataset.ex, e.target.value);
-    else if (e.target.matches('[data-item]')) h.onchange?.(exEl.dataset.ex);
+    if (e.target.matches('[data-item]')) h.onchange?.(exEl.dataset.ex);
   });
 }

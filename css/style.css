@@ -304,7 +304,7 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .memo-tools button:hover { background: #fff6cc; }
 .memo-tools .dot { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d6c98d; }
 .memo-tools .sep { width: 1px; height: 18px; background: #e6dcae; margin: 0 .15rem; }
-.memo-editor { min-height: 90px; max-height: 30vh; overflow: auto; padding: .55rem .7rem; background: #fff; outline: none; line-height: 1.5; }
+.memo-editor { min-height: 70px; max-height: 30vh; flex: 0 0 auto; overflow: auto; padding: .55rem .7rem; background: #fff; outline: none; line-height: 1.5; }
 .memo-editor:empty::before { content: attr(data-ph); color: #b3a774; }
 .memo-editor ul, .memo-editor ol, .memo-body ul, .memo-body ol { margin: .2rem 0; padding-left: 1.3rem; }
 .memo-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .6rem; border-top: 1px solid #efe3b0; }
@@ -345,3 +345,12 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
   .it.vocab { flex-direction: column; align-items: stretch; gap: .1rem; }
 }
 .memo-panel[hidden], .memo-fab[hidden] { display: none !important; }
+/* khi người dùng đã kéo đổi chiều cao: ô viết giãn theo, danh sách memo cuộn */
+.memo-panel.sized .memo-editor { flex: 2 1 0; max-height: none; }
+.memo-panel.sized .memo-list { flex: 1 1 0; }
+.memo-rz { position: absolute; z-index: 2; touch-action: none; }
+.memo-rz.e { top: 40px; right: -3px; bottom: 14px; width: 8px; cursor: ew-resize; }
+.memo-rz.s { left: 0; right: 14px; bottom: -3px; height: 8px; cursor: ns-resize; }
+.memo-rz.se { right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, #d6c98d 50%, #d6c98d 60%, transparent 60%, transparent 70%, #d6c98d 70%, #d6c98d 80%, transparent 80%); }
+.memo-panel.dragging { user-select: none; }

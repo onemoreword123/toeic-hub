@@ -1,4 +1,4 @@
-import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, toast, onLeave, $, STATUS, dueLabel } from '../lib.js';
+import { sb, q, sid, isTeacher, esc, fmtDate, toast, onLeave, $, STATUS, dueLabel } from '../lib.js';
 import { LESSONS, loadLesson } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, isGraded, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
@@ -167,7 +167,7 @@ async function lesson(main, id, focusEx) {
       live.textContent = status === 'SUBSCRIBED' ? '● Trực tiếp' : '○ Không trực tiếp (tải lại trang để cập nhật)';
       live.className = 'live small ' + (status === 'SUBSCRIBED' ? 'on' : 'muted');
     });
-  const unmountMemo = mountMemo({ lessonId: id, studentId: student, title: L.title });
+  const unmountMemo = mountMemo({ lessonId: id, studentId: student });
   onLeave(() => {
     [...pending].forEach((ex) => save(ex));
     sb.removeChannel(ch);

@@ -54,15 +54,16 @@ const isEmpty = (html) => !html.replace(/<br>|<\/?div>|<\/?[a-z]+[^>]*>|&nbsp;|\
 /**
  * Gắn khung memo vào trang. Trả về hàm dọn dẹp khi rời trang.
  */
-export function mountMemo({ lessonId, studentId, title }) {
-  const posKey = 'memoPos', minKey = 'memoMin', draftKey = `memoDraft:${studentId}:${lessonId}`;
-  let pos = { x: null, y: null };
-  try { pos = JSON.parse(store.get(posKey) || 'null') || pos; } catch { /* mặc định */ }
+export function mountMemo({ lessonId, studentId }) {
+  const posKey = 'memoPos', sizeKey = 'memoSize', minKey = 'memoMin', draftKey = `memoDraft:${studentId}:${lessonId}`;
+  const readJSON = (k, d) => { try { return JSON.parse(store.get(k) || 'null') || d; } catch { return d; } };
+  let pos = readJSON(posKey, { x: null, y: null });
+  let size = readJSON(sizeKey, { w: null, h: null });
 
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <div class="memo-panel" role="dialog" aria-label="Ghi chú kiến thức">
-      <div class="memo-head" title="Kéo để di chuyển">
+      <div class="memo-head" title="Kéo để di chuyển · nhấp đúp để về kích thước mặc định">
         <span class="grip">⠿</span><b>📝 Ghi chú kiến thức</b>
         <button type="button" class="memo-min" title="Thu nhỏ">–</button>
       </div>
@@ -86,6 +87,9 @@ export function mountMemo({ lessonId, studentId, title }) {
         <div class="memo-items"></div>
         <a class="small" href="#/lessons/notes">📒 Xem tất cả trong Sổ tay</a>
       </details>
+      <span class="memo-rz e" data-dir="e" title="Kéo để đổi độ rộng"></span>
+      <span class="memo-rz s" data-dir="s" title="Kéo để đổi chiều cao"></span>
+      <span class="memo-rz se" data-dir="se" title="Kéo để đổi kích thước"></span>
     </div>
     <button type="button" class="memo-fab" title="Mở ghi chú">📝</button>`;
   document.body.appendChild(wrap);
@@ -97,7 +101,14 @@ export function mountMemo({ lessonId, studentId, title }) {
   const state = wrap.querySelector('.memo-state');
   try { document.execCommand('styleWithCSS', false, true); } catch { /* bỏ qua */ }
 
-  // ---- vị trí + thu nhỏ
+  // ---- kích thước + vị trí + thu nhỏ
+  const MIN_W = 260, MIN_H = 200;
+  const applySize = () => {
+    const maxW = window.innerWidth - 16, maxH = window.innerHeight - 16;
+    if (size.w) panel.style.width = Math.min(Math.max(MIN_W, size.w), maxW) + 'px';
+    if (size.h) { panel.style.height = Math.min(Math.max(MIN_H, size.h), maxH) + 'px'; panel.classList.add('sized'); }
+  };
+  applySize();
   const place = () => {
     const w = panel.offsetWidth, h = panel.offsetHeight;
     const maxX = window.innerWidth - w - 8, maxY = window.innerHeight - Math.min(h, 120) - 8;
@@ -116,28 +127,65 @@ export function mountMemo({ lessonId, studentId, title }) {
   wrap.querySelector('.memo-min').onclick = () => setMin(true);
   fab.onclick = () => { setMin(false); ed.focus(); };
 
-  // ---- kéo thả (chuột và cảm ứng)
+  // ---- kéo thả + đổi kích thước (chuột và cảm ứng; cập nhật tối đa 1 lần mỗi khung hình)
+  const track = (el, e, onMove, onEnd) => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    let frame = 0, last = e;
+    const move = (ev) => {
+      last = ev;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; onMove(last); });
+    };
+    const up = () => {
+      cancelAnimationFrame(frame);
+      onMove(last);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      panel.classList.remove('dragging');
+      onEnd();
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  };
   const head = wrap.querySelector('.memo-head');
   head.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
-    e.preventDefault();
     const r = panel.getBoundingClientRect();
     const dx = e.clientX - r.left, dy = e.clientY - r.top;
-    head.setPointerCapture(e.pointerId);
-    panel.classList.add('dragging');
-    const move = (ev) => { pos = { x: ev.clientX - dx, y: ev.clientY - dy }; place(); };
-    const up = () => {
-      head.removeEventListener('pointermove', move);
-      head.removeEventListener('pointerup', up);
-      head.removeEventListener('pointercancel', up);
-      panel.classList.remove('dragging');
-      store.set(posKey, JSON.stringify(pos));
-    };
-    head.addEventListener('pointermove', move);
-    head.addEventListener('pointerup', up);
-    head.addEventListener('pointercancel', up);
+    track(head, e, (ev) => { pos = { x: ev.clientX - dx, y: ev.clientY - dy }; place(); },
+      () => store.set(posKey, JSON.stringify(pos)));
   });
-  const onResize = () => !panel.hidden && place();
+  wrap.querySelectorAll('.memo-rz').forEach((h) => h.addEventListener('pointerdown', (e) => {
+    const r = panel.getBoundingClientRect();
+    const dir = h.dataset.dir;
+    track(h, e, (ev) => {
+      if (dir.includes('e')) size.w = Math.round(ev.clientX - r.left);
+      if (dir.includes('s')) size.h = Math.round(ev.clientY - r.top);
+      if (!dir.includes('e')) size.w = size.w || Math.round(r.width);
+      applySize();
+    }, () => {
+      size = { w: panel.offsetWidth, h: panel.classList.contains('sized') ? panel.offsetHeight : null };
+      store.set(sizeKey, JSON.stringify(size));
+      place();
+    });
+  }));
+  // nhấp đúp vào thanh tiêu đề = về kích thước mặc định
+  head.addEventListener('dblclick', (e) => {
+    if (e.target.closest('button')) return;
+    size = { w: null, h: null };
+    store.set(sizeKey, '');
+    panel.style.width = panel.style.height = '';
+    panel.classList.remove('sized');
+    place();
+  });
+  let rzTimer = 0;
+  const onResize = () => {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => { if (!panel.hidden) { applySize(); place(); } }, 150);
+  };
   window.addEventListener('resize', onResize);
 
   // ---- thanh định dạng
@@ -218,6 +266,7 @@ export function mountMemo({ lessonId, studentId, title }) {
 
   requestAnimationFrame(place);
   return () => {
+    clearTimeout(rzTimer);
     window.removeEventListener('resize', onResize);
     sb.removeChannel(ch);
     wrap.remove();
