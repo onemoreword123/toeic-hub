@@ -25,7 +25,7 @@ export function cleanHtml(html) {
     let out = '';
     node.childNodes.forEach((n) => {
       if (n.nodeType === 3) { out += esc(n.textContent); return; }
-      if (n.nodeType !== 1) return;
+      if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT)$/.test(n.tagName)) return;
       const tag = TAGS[n.tagName];
       const inner = walk(n);
       if (!tag) { out += inner; return; }
