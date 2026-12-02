@@ -220,7 +220,11 @@ export function applyResults(exEl, results) {
     if (el.dataset.k === 'syll') {
       shown = [...el.querySelectorAll('.sy')].map((b) => (b.dataset.i === String(r.answer) ? b.textContent.toUpperCase() : b.textContent)).join('-');
     }
-    if (!r.ok) el.insertAdjacentHTML('afterend', `<span class="ans">→ ${esc(shown)}</span>`);
+    const ans = `<span class="ans">→ ${esc(shown)}</span>`;
+    if (!r.ok) {
+      if (el.dataset.k === 'syll') el.parentElement.insertAdjacentHTML('beforeend', ans);
+      else el.insertAdjacentHTML('afterend', ans);
+    }
   }
   if (sc) sc.innerHTML = `<b class="${ok === total ? 'ok' : ''}">${ok}/${total}</b> đúng`;
   return { ok, total };
