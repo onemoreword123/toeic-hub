@@ -5,7 +5,7 @@ import { LESSONS } from '../lessons/index.js';
 export default async function dashboard(main) {
   const id = sid();
   const st = currentStudent();
-  const [hw, writings, lastLesson, speaks, activity, lastProg] = await Promise.all([
+  const [hw, writings, lastLesson, speaks, activity, lastProg, memoCount] = await Promise.all([
     q(sb.from('homework').select('*').eq('student_id', id).order('due_date', { ascending: true, nullsFirst: false })),
     q(sb.from('writings').select('id,task_type,prompt,status,score,max_score,feedback,graded_at,submitted_at,updated_at')
       .eq('student_id', id).order('updated_at', { ascending: false }).limit(30)),
@@ -15,6 +15,7 @@ export default async function dashboard(main) {
     loadActivity(id),
     q(sb.from('lesson_progress').select('lesson_id,updated_at').eq('student_id', id)
       .order('updated_at', { ascending: false }).limit(1)),
+    sb.from('lesson_memos').select('id', { count: 'exact', head: true }).eq('student_id', id).then((r) => r.count || 0),
   ]);
   const cur = LESSONS.find((l) => l.id === lastProg[0]?.lesson_id) || LESSONS[LESSONS.length - 1];
 
@@ -49,6 +50,10 @@ export default async function dashboard(main) {
       <span class="cta-icon">🌳</span>
       <span><b>${lastProg[0] ? 'Tiếp tục' : 'Bắt đầu'}: ${esc(cur.title)}</b><br><span class="muted small">${esc(cur.subtitle)}</span></span>
       <span class="cta-go">→</span></a>` : ''}
+    <a class="card lesson-cta memo-cta" href="#/lessons/notes">
+      <span class="cta-icon">📒</span>
+      <span><b>Sổ tay kiến thức</b><br><span class="muted small">${memoCount} memo đã lưu · ôn lại kiến thức đã ghi</span></span>
+      <span class="cta-go">→</span></a>
 
     <div class="grid">
       <section class="card">

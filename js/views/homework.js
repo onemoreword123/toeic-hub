@@ -4,6 +4,7 @@ import { loadLesson } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, setReadOnly,
   isGraded, gradedCount, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
+import { mountMemo } from '../memo.js';
 
 export default async function homework(main, params = []) {
   if (params[0]) return run(main, params[0]);
@@ -240,7 +241,8 @@ async function run(main, id) {
       openSpeaking({ task_type: spec.task_type, prompt: spec.prompt, image_path: spec.image || null });
     },
   });
-  onLeave(() => { save(); });
+  const unmountMemo = mountMemo({ lessonId: h.lesson_id, studentId: h.student_id });
+  onLeave(() => { save(); unmountMemo(); });
 
   const btn = $('#submitHw');
   if (btn) btn.onclick = async () => {
@@ -255,6 +257,7 @@ async function run(main, id) {
     const { data, error } = await sb.rpc('submit_homework', { p_homework: h.id, p_answers: collect() });
     if (error) { btn.disabled = false; return toast(error.message, 'err'); }
     toast(`Đã nộp! Đúng ${data.score}/${data.total} câu 🌟`);
+    unmountMemo();
     run(main, id);
   };
 }

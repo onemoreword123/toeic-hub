@@ -222,7 +222,7 @@ export function mountMemo({ lessonId, studentId }) {
     wrap.querySelector('.memo-count').textContent = memos.length;
     items.innerHTML = memos.length ? memos.map((m) => `
       <div class="memo-item" data-id="${m.id}">
-        <div class="memo-meta"><span>${fmtDate(m.created_at)} ${new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+        <div class="memo-meta"><span>${authorTag(m, studentId)} · ${fmtDate(m.created_at)} ${new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
           <button type="button" class="memo-del" title="Xóa memo">🗑</button></div>
         <div class="memo-body">${cleanHtml(m.html)}</div>
       </div>`).join('') : '<p class="muted small">Chưa có memo nào.</p>';
@@ -280,6 +280,10 @@ export function mountMemo({ lessonId, studentId }) {
     wrap.remove();
   };
 }
+
+/** Ai viết memo: học sinh hay giáo viên */
+export const authorTag = (m, studentId) =>
+  (!m.created_by || m.created_by === studentId ? '<span class="who-tag st">🧑‍🎓 Học sinh</span>' : '<span class="who-tag gv">👩‍🏫 Giáo viên</span>');
 
 /** Hiển thị 1 memo (cho Sổ tay) */
 export const memoHtml = (m) => cleanHtml(m.html);

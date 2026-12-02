@@ -2,7 +2,7 @@ import { sb, q, sid, isTeacher, esc, fmtDate, toast, onLeave, $, STATUS, dueLabe
 import { LESSONS, loadLesson } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, isGraded, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
-import { mountMemo, memoHtml } from '../memo.js';
+import { mountMemo, memoHtml, authorTag } from '../memo.js';
 
 export default async function classes(main, params) {
   if (params[0] === 'notes') return notes(main);
@@ -226,7 +226,7 @@ async function notes(main) {
           <h2>🌳 <a href="#/lessons/${L.id}">${esc(L.title)}</a> <span class="muted small">${esc(L.subtitle)}</span></h2>
           ${mine.map((m) => `<div class="note-item">
             <div class="memo-body">${memoHtml(m)}</div>
-            <div class="muted small">${fmtDate(m.created_at)}</div>
+            <div class="muted small">${authorTag(m, m.student_id)} · ${fmtDate(m.created_at)}</div>
           </div>`).join('')}
         </section>`).join('')}`;
 }

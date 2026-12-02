@@ -329,6 +329,12 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .big-score { font-size: 2rem; font-weight: 800; color: var(--green); margin: 0; }
 .result-banner .feedback { flex-basis: 100%; }
 
+/* nhãn tác giả memo */
+.who-tag { font-size: .72rem; border-radius: 99px; padding: 0 .4rem; }
+.who-tag.st { background: #e0ecff; color: #1d4ed8; }
+.who-tag.gv { background: #dcfce7; color: var(--green); }
+.memo-cta { background: linear-gradient(120deg, #fffbea, #fff); border-color: #efe3b0; }
+
 /* trang học sinh */
 table.students input.inline { padding: .3rem .45rem; }
 table.students input.num { width: 6rem; }
