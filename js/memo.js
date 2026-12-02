@@ -1,0 +1,228 @@
+// Khung ghi chú kiến thức nổi (kéo thả được) trên trang bài học.
+// Mỗi lần bấm Lưu → thành 1 memo riêng. Memo hiện trong khung và trong Sổ tay.
+import { sb, q, esc, toast, store, fmtDate } from './lib.js';
+
+export const COLORS = [
+  ['#17231b', 'Đen'], ['#dc2626', 'Đỏ'], ['#2563eb', 'Xanh dương'], ['#15803d', 'Xanh lá'],
+];
+const OK_COLORS = new Set(COLORS.map(([c]) => c));
+const TAGS = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', S: 's', STRIKE: 's', DEL: 's', U: 'u',
+  UL: 'ul', OL: 'ol', LI: 'li', BR: 'br', DIV: 'div', P: 'div', SPAN: 'span', FONT: 'span' };
+
+function toHex(c) {
+  if (!c) return null;
+  c = c.trim().toLowerCase();
+  const m = c.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+  if (m) return '#' + m.slice(1).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+  return c;
+}
+
+/** Chỉ giữ định dạng cho phép (đậm, nghiêng, gạch, màu, danh sách) — chống chèn mã độc */
+export function cleanHtml(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  const walk = (node) => {
+    let out = '';
+    node.childNodes.forEach((n) => {
+      if (n.nodeType === 3) { out += esc(n.textContent); return; }
+      if (n.nodeType !== 1) return;
+      const tag = TAGS[n.tagName];
+      const inner = walk(n);
+      if (!tag) { out += inner; return; }
+      if (tag === 'br') { out += '<br>'; return; }
+      // màu chữ (span style hoặc font color)
+      const color = toHex(n.style?.color || n.getAttribute('color'));
+      let open = `<${tag}>`, close = `</${tag}>`;
+      if (tag === 'span') {
+        if (color && OK_COLORS.has(color)) { open = `<span style="color:${color}">`; close = '</span>'; }
+        else { open = ''; close = ''; }
+      }
+      // định dạng bằng style (một số trình duyệt dùng style thay vì thẻ)
+      const st = n.style || {};
+      if (st.fontWeight === 'bold' || +st.fontWeight >= 600) { open += '<b>'; close = '</b>' + close; }
+      if (st.fontStyle === 'italic') { open += '<i>'; close = '</i>' + close; }
+      if ((st.textDecoration || st.textDecorationLine || '').includes('line-through')) { open += '<s>'; close = '</s>' + close; }
+      out += open + inner + close;
+    });
+    return out;
+  };
+  return walk(tpl.content).trim();
+}
+
+const isEmpty = (html) => !html.replace(/<br>|<\/?div>|<\/?[a-z]+[^>]*>|&nbsp;|\s/g, '');
+
+/**
+ * Gắn khung memo vào trang. Trả về hàm dọn dẹp khi rời trang.
+ */
+export function mountMemo({ lessonId, studentId, title }) {
+  const posKey = 'memoPos', minKey = 'memoMin', draftKey = `memoDraft:${studentId}:${lessonId}`;
+  let pos = { x: null, y: null };
+  try { pos = JSON.parse(store.get(posKey) || 'null') || pos; } catch { /* mặc định */ }
+
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="memo-panel" role="dialog" aria-label="Ghi chú kiến thức">
+      <div class="memo-head" title="Kéo để di chuyển">
+        <span class="grip">⠿</span><b>📝 Ghi chú kiến thức</b>
+        <button type="button" class="memo-min" title="Thu nhỏ">–</button>
+      </div>
+      <div class="memo-tools">
+        <button type="button" data-cmd="bold" title="In đậm"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="In nghiêng"><i>I</i></button>
+        <button type="button" data-cmd="strikeThrough" title="Gạch ngang"><s>S</s></button>
+        <span class="sep"></span>
+        ${COLORS.map(([c, n]) => `<button type="button" class="dot" data-color="${c}" title="${n}" style="background:${c}"></button>`).join('')}
+        <span class="sep"></span>
+        <button type="button" data-cmd="insertUnorderedList" title="Gạch đầu dòng">•≡</button>
+        <button type="button" data-cmd="insertOrderedList" title="Đánh số">1.≡</button>
+        <button type="button" data-cmd="removeFormat" title="Xóa định dạng">⌫</button>
+      </div>
+      <div class="memo-editor" contenteditable="true" spellcheck="false" data-ph="Ghi kiến thức, lỗi hay sai, mẹo…"></div>
+      <div class="memo-actions">
+        <span class="muted small memo-state"></span>
+        <button type="button" class="small memo-save">💾 Lưu memo</button>
+      </div>
+      <details class="memo-list" open><summary>Memo đã lưu (<span class="memo-count">0</span>)</summary>
+        <div class="memo-items"></div>
+        <a class="small" href="#/lessons/notes">📒 Xem tất cả trong Sổ tay</a>
+      </details>
+    </div>
+    <button type="button" class="memo-fab" title="Mở ghi chú">📝</button>`;
+  document.body.appendChild(wrap);
+
+  const panel = wrap.querySelector('.memo-panel');
+  const fab = wrap.querySelector('.memo-fab');
+  const ed = wrap.querySelector('.memo-editor');
+  const items = wrap.querySelector('.memo-items');
+  const state = wrap.querySelector('.memo-state');
+  try { document.execCommand('styleWithCSS', false, true); } catch { /* bỏ qua */ }
+
+  // ---- vị trí + thu nhỏ
+  const place = () => {
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxX = window.innerWidth - w - 8, maxY = window.innerHeight - Math.min(h, 120) - 8;
+    const x = pos.x == null ? window.innerWidth - w - 16 : Math.min(Math.max(8, pos.x), Math.max(8, maxX));
+    const y = pos.y == null ? Math.max(70, window.innerHeight - h - 16) : Math.min(Math.max(8, pos.y), Math.max(8, maxY));
+    panel.style.left = x + 'px';
+    panel.style.top = y + 'px';
+  };
+  const setMin = (m) => {
+    panel.hidden = m;
+    fab.hidden = !m;
+    store.set(minKey, m ? '1' : '');
+    if (!m) requestAnimationFrame(place);
+  };
+  setMin(store.get(minKey) === '1');
+  wrap.querySelector('.memo-min').onclick = () => setMin(true);
+  fab.onclick = () => { setMin(false); ed.focus(); };
+
+  // ---- kéo thả (chuột và cảm ứng)
+  const head = wrap.querySelector('.memo-head');
+  head.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    const r = panel.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    head.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    const move = (ev) => { pos = { x: ev.clientX - dx, y: ev.clientY - dy }; place(); };
+    const up = () => {
+      head.removeEventListener('pointermove', move);
+      head.removeEventListener('pointerup', up);
+      head.removeEventListener('pointercancel', up);
+      panel.classList.remove('dragging');
+      store.set(posKey, JSON.stringify(pos));
+    };
+    head.addEventListener('pointermove', move);
+    head.addEventListener('pointerup', up);
+    head.addEventListener('pointercancel', up);
+  });
+  const onResize = () => !panel.hidden && place();
+  window.addEventListener('resize', onResize);
+
+  // ---- thanh định dạng
+  wrap.querySelector('.memo-tools').addEventListener('mousedown', (e) => e.preventDefault()); // giữ vùng chọn
+  wrap.querySelector('.memo-tools').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    ed.focus();
+    if (b.dataset.color) document.execCommand('foreColor', false, b.dataset.color);
+    else document.execCommand(b.dataset.cmd, false, null);
+    saveDraft();
+  });
+
+  // ---- bản nháp (không mất chữ khi chuyển trang)
+  ed.innerHTML = cleanHtml(store.get(draftKey) || '');
+  const saveDraft = () => store.set(draftKey, ed.innerHTML);
+  ed.addEventListener('input', () => { saveDraft(); state.textContent = ''; });
+  ed.addEventListener('paste', (e) => { // dán chữ thuần, bỏ định dạng lạ
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+  });
+
+  // ---- danh sách memo
+  let memos = [];
+  const render = () => {
+    wrap.querySelector('.memo-count').textContent = memos.length;
+    items.innerHTML = memos.length ? memos.map((m) => `
+      <div class="memo-item" data-id="${m.id}">
+        <div class="memo-meta"><span>${fmtDate(m.created_at)} ${new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+          <button type="button" class="memo-del" title="Xóa memo">🗑</button></div>
+        <div class="memo-body">${cleanHtml(m.html)}</div>
+      </div>`).join('') : '<p class="muted small">Chưa có memo nào.</p>';
+  };
+  const load = async () => {
+    memos = await q(sb.from('lesson_memos').select('*').eq('student_id', studentId).eq('lesson_id', lessonId)
+      .order('created_at', { ascending: false }));
+    render();
+  };
+  load().catch(() => {});
+
+  items.addEventListener('click', async (e) => {
+    const del = e.target.closest('.memo-del');
+    if (!del) return;
+    const id = del.closest('.memo-item').dataset.id;
+    if (!confirm('Xóa memo này?')) return;
+    await q(sb.from('lesson_memos').delete().eq('id', id));
+    memos = memos.filter((m) => m.id !== id);
+    render();
+  });
+
+  wrap.querySelector('.memo-save').onclick = async (e) => {
+    const html = cleanHtml(ed.innerHTML);
+    if (isEmpty(html)) return toast('Ô ghi chú đang trống', 'err');
+    e.target.disabled = true;
+    try {
+      const [row] = await q(sb.from('lesson_memos').insert({ student_id: studentId, lesson_id: lessonId, html }).select());
+      if (!memos.some((m) => m.id === row.id)) memos.unshift(row);
+      render();
+      ed.innerHTML = '';
+      saveDraft();
+      state.textContent = 'Đã lưu ✓ — viết tiếp memo mới';
+    } finally {
+      e.target.disabled = false;
+    }
+  };
+
+  // ---- đồng bộ trực tiếp (giáo viên và học sinh thấy memo của nhau)
+  const ch = sb.channel(`memo-${studentId}-${lessonId}-${Math.random().toString(36).slice(2, 7)}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'lesson_memos', filter: `student_id=eq.${studentId}` },
+      (p) => {
+        if (p.eventType === 'INSERT' && p.new.lesson_id === lessonId && !memos.some((m) => m.id === p.new.id)) {
+          memos.unshift(p.new); render();
+        } else if (p.eventType === 'DELETE') {
+          memos = memos.filter((m) => m.id !== p.old.id); render();
+        }
+      })
+    .subscribe();
+
+  requestAnimationFrame(place);
+  return () => {
+    window.removeEventListener('resize', onResize);
+    sb.removeChannel(ch);
+    wrap.remove();
+  };
+}
+
+/** Hiển thị 1 memo (cho Sổ tay) */
+export const memoHtml = (m) => cleanHtml(m.html);

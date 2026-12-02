@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview</title><link rel="stylesheet" href="css/style.css?v=5"></head>
+<body><main><h1>Memo preview</h1><div class="lesson" style="height:1400px"><p>Lesson content…</p></div></main><div id="toast"></div>
+<script type="module">
+import { mountMemo, cleanHtml } from './js/memo.js?p=6';
+mountMemo({ lessonId: 'lesson-01', studentId: '00000000-0000-0000-0000-000000000000' });
+window.__clean = cleanHtml;
+document.title = cleanHtml('<b>x</b><script>alert(1)<\/script><img src=x onerror=alert(1)><span style="color:#dc2626">r</span><span style="color:#123456">z</span><ol><li>a</li></ol>');
+</script></body></html>

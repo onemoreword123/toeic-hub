@@ -2,6 +2,7 @@ import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, toast, onLeave, $, STATUS, 
 import { LESSONS, loadLesson } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, isGraded, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
+import { mountMemo, memoHtml } from '../memo.js';
 
 export default async function classes(main, params) {
   if (params[0] === 'notes') return notes(main);
@@ -11,15 +12,16 @@ export default async function classes(main, params) {
 
 // ------------------------------------------------------------------ danh sách bài học
 async function list(main) {
-  const [rows, hw] = await Promise.all([
+  const [rows, hw, memos] = await Promise.all([
     q(sb.from('lesson_progress').select('lesson_id,exercise_id,results,note').eq('student_id', sid())),
     q(sb.from('homework').select('id,lesson_id,status,score,auto_total,due_date').eq('student_id', sid()).not('lesson_id', 'is', null)),
+    q(sb.from('lesson_memos').select('lesson_id').eq('student_id', sid())),
   ]);
   const lessons = await Promise.all(LESSONS.map((m) => loadLesson(m.id)));
 
   main.innerHTML = `
     <h1>Bài học</h1>
-    <p class="muted">Học trên lớp và ôn lại ở nhà. Mỗi bài có bài tập tự kiểm tra, ô ghi chú kiến thức và bài tập về nhà chấm tự động.</p>
+    <p class="muted">Học trên lớp và ôn lại ở nhà. Mỗi bài có bài tập tự kiểm tra, khung 📝 ghi chú kiến thức và bài tập về nhà chấm tự động.</p>
     <div class="row" style="margin-bottom:1rem">
       <a class="btn ghost" href="#/lessons/notes">📒 Sổ tay kiến thức</a>
       <a class="btn ghost" href="#/log">🗓 Nhật ký buổi học</a>
@@ -29,13 +31,13 @@ async function list(main) {
         const exs = exercisesOf(L.blocks).filter(isGraded);
         const mine = rows.filter((r) => r.lesson_id === L.id);
         const done = exs.filter((e) => mine.some((r) => r.exercise_id === e.id && r.results)).length;
-        const nNotes = mine.filter((r) => r.note.trim()).length;
+        const nNotes = memos.filter((m) => m.lesson_id === L.id).length;
         const h = hw.filter((x) => x.lesson_id === L.id).sort((a, b) => (b.due_date || '').localeCompare(a.due_date || ''))[0];
         return `<a class="card lesson-card" href="#/lessons/${L.id}">
           <div class="lesson-num">🌱 ${esc(L.title)}</div>
           <div class="lesson-sub">${esc(L.subtitle)}</div>
           <div class="progress"><span style="width:${exs.length ? Math.round((done / exs.length) * 100) : 0}%"></span></div>
-          <div class="muted small">${done}/${exs.length} bài tập đã kiểm tra · ${nNotes} ghi chú</div>
+          <div class="muted small">${done}/${exs.length} bài tập đã kiểm tra · ${nNotes} memo</div>
           ${h ? `<div class="small">Homework: ${h.status === 'graded'
             ? `<span class="tag green">${h.score}/${h.auto_total}</span>` : STATUS[h.status]} ${h.status === 'assigned' ? dueLabel(h.due_date) : ''}</div>` : ''}
         </a>`;
@@ -77,11 +79,6 @@ async function lesson(main, id, focusEx) {
     if (!el || !s) return;
     fillAnswers(el, s.answers);
     applyResults(el, s.results);
-    const ta = el.querySelector('[data-note]');
-    if (ta) {
-      ta.value = s.note;
-      if (s.note.trim()) ta.closest('details').open = true;
-    }
   };
   Object.keys(st).forEach(paint);
 
@@ -120,12 +117,6 @@ async function lesson(main, id, focusEx) {
       s.answers = readAnswers(exEl(ex));
       if (s.results) { s.results = null; applyResults(exEl(ex), null); }
       later(ex);
-    },
-    onnote(ex, text) {
-      S(ex).note = text;
-      const tag = exEl(ex).querySelector('.save-state');
-      if (tag) tag.textContent = 'Đang lưu…';
-      later(ex, 1000);
     },
     async oncheck(ex, btn) {
       btn.disabled = true;
@@ -176,9 +167,11 @@ async function lesson(main, id, focusEx) {
       live.textContent = status === 'SUBSCRIBED' ? '● Trực tiếp' : '○ Không trực tiếp (tải lại trang để cập nhật)';
       live.className = 'live small ' + (status === 'SUBSCRIBED' ? 'on' : 'muted');
     });
+  const unmountMemo = mountMemo({ lessonId: id, studentId: student, title: L.title });
   onLeave(() => {
     [...pending].forEach((ex) => save(ex));
     sb.removeChannel(ch);
+    unmountMemo();
   });
 
   bindHomeworkSection(main, L, id);
@@ -217,32 +210,23 @@ function bindHomeworkSection(main, L, id) {
 
 // ------------------------------------------------------------------ sổ tay kiến thức
 async function notes(main) {
-  const rows = await q(sb.from('lesson_progress').select('lesson_id,exercise_id,note,updated_at')
-    .eq('student_id', sid()).neq('note', '').order('updated_at', { ascending: false }));
+  const memos = await q(sb.from('lesson_memos').select('*').eq('student_id', sid()).order('created_at', { ascending: true }));
   const groups = [];
   for (const meta of LESSONS) {
-    const mine = rows.filter((r) => r.lesson_id === meta.id && r.note.trim());
-    if (!mine.length) continue;
-    const L = await loadLesson(meta.id);
-    const order = exercisesOf(L.blocks).map((e) => e.id);
-    mine.sort((a, b) => order.indexOf(a.exercise_id) - order.indexOf(b.exercise_id));
-    groups.push({ L, mine });
+    const mine = memos.filter((m) => m.lesson_id === meta.id);
+    if (mine.length) groups.push({ L: await loadLesson(meta.id), mine });
   }
   main.innerHTML = `
     <p><a href="#/lessons">← Bài học</a></p>
-    <h1>📒 Sổ tay kiến thức</h1>
-    <p class="muted">Tất cả ghi chú dưới các bài tập, gom lại để ôn tập.</p>
-    ${groups.length === 0 ? '<div class="card"><p class="muted">Chưa có ghi chú nào. Mở một bài học và ghi vào ô “📝 Ghi chú kiến thức” dưới bài tập.</p></div>'
+    <div class="row between"><h1>📒 Sổ tay kiến thức</h1><button class="ghost small" onclick="window.print()">🖨 In</button></div>
+    <p class="muted">Tất cả memo đã lưu từ khung 📝 Ghi chú kiến thức, theo từng bài học.</p>
+    ${groups.length === 0 ? '<div class="card"><p class="muted">Chưa có memo nào. Mở một bài học, viết vào khung 📝 rồi bấm Lưu memo.</p></div>'
       : groups.map(({ L, mine }) => `
         <section class="card">
-          <h2>🌳 ${esc(L.title)} <span class="muted small">${esc(L.subtitle)}</span></h2>
-          ${mine.map((r) => {
-            const ex = exercisesOf(L.blocks).find((e) => e.id === r.exercise_id);
-            return `<div class="note-item">
-              <a href="#/lessons/${L.id}/${r.exercise_id}" class="small">${esc(ex?.title || r.exercise_id)}</a>
-              <div class="note-text">${nl2br(r.note)}</div>
-              <div class="muted small">${fmtDate(r.updated_at)}</div>
-            </div>`;
-          }).join('')}
+          <h2>🌳 <a href="#/lessons/${L.id}">${esc(L.title)}</a> <span class="muted small">${esc(L.subtitle)}</span></h2>
+          ${mine.map((m) => `<div class="note-item">
+            <div class="memo-body">${memoHtml(m)}</div>
+            <div class="muted small">${fmtDate(m.created_at)}</div>
+          </div>`).join('')}
         </section>`).join('')}`;
 }

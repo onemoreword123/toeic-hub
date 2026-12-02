@@ -285,11 +285,39 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .mk[data-mode="circle"] .w.on { text-decoration: none; font-weight: 700; color: var(--red); outline: 2px solid var(--red); outline-offset: 1px; border-radius: 999px; }
 
 /* ghi chú kiến thức */
-.knote { margin-top: .7rem; border-top: 1px dashed var(--line); padding-top: .5rem; }
-.knote summary { color: var(--brand); font-weight: 600; font-size: .9rem; }
-.knote textarea { margin-top: .4rem; background: #fffdf2; border-color: #efe3b0; }
 .note-item { border-left: 4px solid #efd77a; background: #fffdf2; padding: .5rem .8rem; border-radius: 6px; margin: .6rem 0; }
 .note-text { margin: .25rem 0; }
+
+/* khung memo nổi */
+.memo-panel { position: fixed; z-index: 40; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+  display: flex; flex-direction: column; background: #fffdf2; border: 1px solid #e9d98f; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 61, 34, .25); overflow: hidden; }
+.memo-panel.dragging { opacity: .92; box-shadow: 0 16px 40px rgba(15, 61, 34, .35); }
+.memo-head { display: flex; align-items: center; gap: .4rem; padding: .45rem .6rem; background: #f8eeb9; cursor: grab;
+  touch-action: none; user-select: none; }
+.memo-panel.dragging .memo-head { cursor: grabbing; }
+.memo-head .grip { color: #a08a2b; }
+.memo-head b { flex: 1; font-size: .92rem; color: #5b4a07; }
+.memo-head button { background: transparent; border: 0; color: #5b4a07; padding: 0 .4rem; font-size: 1.2rem; line-height: 1; }
+.memo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: .35rem .5rem; border-bottom: 1px solid #efe3b0; }
+.memo-tools button { background: #fff; color: var(--text); border: 1px solid #e6dcae; padding: .12rem .45rem; font-size: .85rem; font-weight: 500; border-radius: 6px; }
+.memo-tools button:hover { background: #fff6cc; }
+.memo-tools .dot { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d6c98d; }
+.memo-tools .sep { width: 1px; height: 18px; background: #e6dcae; margin: 0 .15rem; }
+.memo-editor { min-height: 90px; max-height: 30vh; overflow: auto; padding: .55rem .7rem; background: #fff; outline: none; line-height: 1.5; }
+.memo-editor:empty::before { content: attr(data-ph); color: #b3a774; }
+.memo-editor ul, .memo-editor ol, .memo-body ul, .memo-body ol { margin: .2rem 0; padding-left: 1.3rem; }
+.memo-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .6rem; border-top: 1px solid #efe3b0; }
+.memo-list { padding: .3rem .6rem .6rem; overflow: auto; flex: 1 1 auto; min-height: 0; border-top: 1px solid #efe3b0; }
+.memo-list summary { font-weight: 600; font-size: .88rem; color: #5b4a07; }
+.memo-items { display: flex; flex-direction: column; gap: .4rem; margin: .4rem 0; }
+.memo-item { background: #fff; border: 1px solid #efe3b0; border-radius: 8px; padding: .35rem .55rem; font-size: .9rem; }
+.memo-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .75rem; }
+.memo-meta button { background: transparent; border: 0; padding: 0 .2rem; color: var(--muted); }
+.memo-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 52px; height: 52px; border-radius: 50%;
+  font-size: 1.5rem; padding: 0; background: #f8eeb9; border: 1px solid #e9d98f; box-shadow: 0 6px 18px rgba(15, 61, 34, .25); }
+.memo-fab:hover { background: #fff1a8; }
+@media print { .memo-panel, .memo-fab, .top { display: none !important; } }
 
 /* homework */
 .hw-section { margin-top: 1.2rem; border-top: 5px solid var(--leaf); }
@@ -316,3 +344,4 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
   .lesson { padding: .3rem .8rem 1rem; }
   .it.vocab { flex-direction: column; align-items: stretch; gap: .1rem; }
 }
+.memo-panel[hidden], .memo-fab[hidden] { display: none !important; }

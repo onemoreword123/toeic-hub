@@ -150,18 +150,12 @@ function exercise(ex, o) {
     acts.push(`<button type="button" class="small speak" data-act="speak">${esc(ex.speak.label)}</button>`,
       '<span class="speak-status"></span>');
   }
-  const note = o.mode === 'class' && !vocab
-    ? `<details class="knote"><summary>📝 Ghi chú kiến thức</summary>
-        <textarea data-note rows="3" placeholder="Kiến thức, lỗi hay sai, mẹo… (lưu vào Sổ tay để ôn lại)"></textarea>
-        <span class="muted small save-state"></span></details>`
-    : '';
   return `<section class="ex${vocab ? ' vocab-ex' : ''}" data-ex="${esc(ex.id)}" id="ex-${esc(ex.id)}">
     ${vocab ? `<div class="muted small">${esc(ex.title)}</div>` : `<h4 class="ex-title">${esc(ex.title)}</h4>`}
     ${ex.intro ? `<p class="ex-intro">${esc(ex.intro)}</p>` : ''}
     ${ex.photos ? photos(ex.photos, true) : ''}${box}${body}
     ${ex.reveal ? `<details class="reveal"><summary>👀 Xem đáp án phần khoanh</summary><div>${ex.reveal}</div></details>` : ''}
     ${acts.length ? `<div class="ex-actions">${acts.join('')}</div>` : ''}
-    ${note}
   </section>`;
 }
 
