@@ -141,12 +141,6 @@ export default {
   homework: {
     title: 'Lesson 1 — Homework',
     blocks: [
-      { t: 'html', html: `<p>Làm trong <b>3 ngày</b>, mỗi ngày khoảng 20 phút. Phần điền / chọn được chấm ngay khi bấm <b>Nộp bài</b>;
-        bài thu âm giáo viên nghe và chấm.</p>
-        <table class="lt"><tr><th>Ngày</th><th>Làm gì</th></tr>
-          <tr><td>Ngày 1</td><td>HW 1 + HW 2. Thu âm HW 5 lần 1.</td></tr>
-          <tr><td>Ngày 2</td><td>HW 3 + HW 4.</td></tr>
-          <tr><td>Ngày 3</td><td>Ôn 20 từ. Thu âm HW 5 lần 2 (ghi đè bản cũ), rồi <b>nộp bản thu ngày 3</b>. Cuối cùng bấm Nộp bài ở cuối trang.</td></tr></table>` },
       vocab('hv1', ['platform', 'passenger', 'security check', 'suitcase', 'staff member', 'give directions', 'cashier',
         'customer', 'blocked', 'busy street', 'announcement', 'attention', 'departure', 'delay', 'baggage claim',
         'umbrella', 'available', 'located', 'remind', 'apologize']),
