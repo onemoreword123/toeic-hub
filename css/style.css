@@ -329,6 +329,14 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .big-score { font-size: 2rem; font-weight: 800; color: var(--green); margin: 0; }
 .result-banner .feedback { flex-basis: 100%; }
 
+/* trang học sinh */
+table.students input.inline { padding: .3rem .45rem; }
+table.students input.num { width: 6rem; }
+table.students td.actions { white-space: nowrap; }
+table.students td { vertical-align: middle; }
+.created-card { margin-top: 1rem; background: #ecfdf3; border: 1px solid #bfe3cb; border-radius: 10px; padding: .8rem 1rem; }
+.created-card pre { background: #fff; border: 1px dashed #bfe3cb; border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; white-space: pre-wrap; font-size: .95rem; }
+
 /* ---------- toast ---------- */
 #toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(140px);

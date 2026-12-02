@@ -3,11 +3,12 @@ import { USERNAME_DOMAIN } from './config.js';
 import dashboard from './views/dashboard.js';
 import log from './views/lessons.js';
 import classes from './views/classes.js';
+import students from './views/students.js';
 import homework from './views/homework.js';
 import writing from './views/writing.js';
 import speaking from './views/speaking.js';
 
-const routes = { '': dashboard, lessons: classes, log, homework, speaking, writing };
+const routes = { '': dashboard, lessons: classes, log, homework, speaking, writing, students };
 const NAV = [
   ['', 'Tổng quan'],
   ['lessons', 'Bài học'],
@@ -71,10 +72,9 @@ function route() {
   renderShell(app, name === 'log' ? 'lessons' : routes[name] ? name : '');
   const main = $('#main');
 
-  if (isTeacher() && !state.studentId) {
+  if (isTeacher() && !state.studentId && name !== 'students') {
     main.innerHTML = `<div class="card"><h2>Chưa có học sinh</h2>
-      <p>Vào Supabase → <b>Authentication → Users → Add user</b> để tạo tài khoản cho học sinh
-      (email + mật khẩu, tick <i>Auto Confirm User</i>). Sau đó tải lại trang này.</p></div>`;
+      <p>Vào trang <a href="#/students">👩‍🎓 Học sinh</a> để tạo tài khoản cho học sinh đầu tiên.</p></div>`;
     return;
   }
   main.innerHTML = '<p class="muted">Đang tải…</p>';
@@ -95,7 +95,7 @@ function renderShell(app, active) {
   app.innerHTML = `
     <header class="top">
       <a class="brand" href="#/">${TREE}<span>TOEIC Hub</span></a>
-      <nav>${NAV.map(([h, label]) =>
+      <nav>${[...NAV, ...(isTeacher() ? [['students', 'Học sinh']] : [])].map(([h, label]) =>
         `<a href="#/${h}" class="${h === active ? 'active' : ''}">${label}</a>`).join('')}</nav>
       <div class="who">
         ${studentPicker}
