@@ -23,7 +23,8 @@ Deno.serve(async (req) => {
     const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: { user }, error: userErr } = await admin.auth.getUser(token);
     if (userErr || !user) return json({ error: 'Bạn cần đăng nhập lại.' }, 401);
-    const { data: me } = await admin.from('profiles').select('role').eq('id', user.id).single();
+    const { data: me, error: meErr } = await admin.from('profiles').select('role').eq('id', user.id).single();
+    if (meErr) return json({ error: 'Lỗi đọc hồ sơ: ' + meErr.message }, 500);
     if (me?.role !== 'teacher') return json({ error: 'Chỉ giáo viên mới làm được việc này.' }, 403);
 
     const body = await req.json().catch(() => ({}));
