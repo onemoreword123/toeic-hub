@@ -174,7 +174,16 @@ async function lesson(main, id, focusEx) {
     unmountMemo();
   });
 
-  bindHomeworkSection(main, L, id, { st, speaks, hw });
+  const picker = bindHomeworkSection(main, L, id, { st, speaks, hw });
+  // mở thẳng bảng sửa khi đến từ trang Bài tập (#/lessons/<bài>/edit-<homework>)
+  if (picker && focusEx?.startsWith('edit-')) {
+    const target = picker.find(focusEx.slice(5));
+    if (target && target.status === 'assigned') picker.open(target);
+    focusEx = null;
+  } else if (picker && focusEx === 'assign') {
+    picker.open(null);
+    focusEx = null;
+  }
 
   // bài đang là homework (chưa nộp): khóa nút Kiểm tra trên lớp, chỉ đường sang trang Bài tập
   hw.filter((h) => h.status === 'assigned' && h.exercises).forEach((h) => h.exercises.forEach((exId) => {
@@ -314,6 +323,7 @@ function bindHomeworkSection(main, L, id, ctx) {
   };
 
   $('#newHw').onclick = () => open(null);
+  return { open, find: (hwId) => ctx.hw.find((h) => h.id === hwId) };
   main.querySelectorAll('[data-hw-edit]').forEach((b) => (b.onclick = () =>
     open(ctx.hw.find((h) => h.id === b.dataset.hwEdit))));
   main.querySelectorAll('[data-hw-del]').forEach((b) => (b.onclick = async () => {

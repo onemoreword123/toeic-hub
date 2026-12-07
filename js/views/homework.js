@@ -1,6 +1,6 @@
 import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, dueLabel, SKILL, STATUS, toast, formData,
   wordCount, onLeave, $, $$ } from '../lib.js';
-import { loadLesson } from '../lessons/index.js';
+import { loadLesson, LESSONS } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, setReadOnly,
   isGraded, gradedCount, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
@@ -18,7 +18,8 @@ export default async function homework(main, params = []) {
   ];
 
   main.innerHTML = `
-    <h1>Bài tập về nhà</h1>
+    <div class="row between"><h1>Bài tập về nhà</h1>
+      ${isTeacher() ? `<a class="btn" href="#/lessons/${LESSONS[LESSONS.length - 1].id}/assign">+ Giao homework từ bài học</a>` : ''}</div>
     ${isTeacher() ? `
       <details class="card" id="newBox">
         <summary><b>+ Giao bài mới</b></summary>
@@ -82,14 +83,14 @@ export default async function homework(main, params = []) {
     homework(main);
   }));
   $$('[data-del]', main).forEach((b) => (b.onclick = async () => {
-    if (!confirm('Xóa bài tập này?')) return;
+    if (!confirm('Xóa bài tập này? Bài làm và điểm (nếu có) cũng bị xóa, không hoàn tác được.')) return;
     await q(sb.from('homework').delete().eq('id', b.dataset.del));
     homework(main);
   }));
 }
 
 function item(h) {
-  const open = (!isTeacher() && h.status === 'assigned') || (isTeacher() && h.status === 'submitted');
+  const open = (!isTeacher() && h.status === 'assigned') || (isTeacher() && (h.status === 'submitted' || h.lesson_id));
   return `
   <details class="card hw" ${open ? 'open' : ''}>
     <summary>
@@ -102,7 +103,7 @@ function item(h) {
     <p class="muted small">Giao ngày ${fmtDate(h.created_at)}${h.due_date ? ` · hạn ${fmtDate(h.due_date)}` : ''}
       ${h.submitted_at ? ` · nộp ${fmtDate(h.submitted_at)}` : ''}</p>
     ${body(h)}
-    ${isTeacher() ? `<p><button class="ghost small danger" data-del="${h.id}">Xóa bài tập</button></p>` : ''}
+    ${isTeacher() && !h.lesson_id ? `<p><button class="ghost small danger" data-del="${h.id}">Xóa bài tập</button></p>` : ''}
   </details>`;
 }
 
@@ -161,7 +162,10 @@ function lessonBody(h) {
   const score = h.status === 'graded' && h.auto_total
     ? `<p class="big-score">${h.score}/${h.auto_total} <span class="muted small">câu đúng (chấm tự động)</span></p>` : '';
   if (isTeacher()) {
-    return `${open}${score}
+    const manage = `<p class="row">
+      ${h.status === 'assigned' ? `<a class="btn ghost small" href="#/lessons/${h.lesson_id}/edit-${h.id}">✏️ Sửa bài (chọn lại bài tập)</a>` : ''}
+      <button class="small ghost danger" data-del="${h.id}">🗑 Xóa homework này</button></p>`;
+    return `${open}${score}${manage}
       <form class="grade-hw stack" data-id="${h.id}">
         <label>Nhận xét <textarea name="feedback" rows="3">${esc(h.feedback)}</textarea></label>
         <div><button type="submit" value="grade" ${h.status !== 'assigned' ? '' : 'disabled title="Chờ học sinh nộp bài"'}>${h.status === 'submitted' ? 'Chấm xong' : 'Lưu nhận xét'}</button>
