@@ -250,7 +250,7 @@ function pickerHtml(L, ctx, editing) {
     <label class="pick"><input type="checkbox" name="ex" value="${esc(ex.id)}" ${chosen.has(ex.id) ? 'checked' : ''}>
       <span>${esc(labels[ex.id])}</span>${extra}</label>`;
   return `
-    <form class="card picker" id="hwForm">
+    <form class="card hw-picker" id="hwForm">
       <h3>${editing ? '✏️ Sửa bài tập về nhà' : 'Giao bài tập về nhà'}</h3>
       <div class="pick-cols">
         <div>

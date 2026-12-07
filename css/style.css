@@ -336,8 +336,8 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .memo-cta { background: linear-gradient(120deg, #fffbea, #fff); border-color: #efe3b0; }
 
 /* chọn bài cho homework */
-.picker { background: #f8fcf9; border-color: #bfe3cb; margin-top: .8rem; }
-.picker h3 { margin-top: 0; }
+.hw-picker { background: #f8fcf9; border-color: #bfe3cb; margin-top: .8rem; scroll-margin-top: 90px; }
+.hw-picker h3 { margin-top: 0; }
 .pick-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem 1.6rem; }
 .pick-cols h4 { margin-top: 0; }
 label.pick { flex-direction: row; align-items: flex-start; gap: .5rem; font-weight: 400; padding: .3rem .2rem; border-bottom: 1px dashed var(--line); }
