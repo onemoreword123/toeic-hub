@@ -323,7 +323,6 @@ function bindHomeworkSection(main, L, id, ctx) {
   };
 
   $('#newHw').onclick = () => open(null);
-  return { open, find: (hwId) => ctx.hw.find((h) => h.id === hwId) };
   main.querySelectorAll('[data-hw-edit]').forEach((b) => (b.onclick = () =>
     open(ctx.hw.find((h) => h.id === b.dataset.hwEdit))));
   main.querySelectorAll('[data-hw-del]').forEach((b) => (b.onclick = async () => {
@@ -334,6 +333,7 @@ function bindHomeworkSection(main, L, id, ctx) {
     toast('Đã xóa');
     lesson(main, id);
   }));
+  return { open, find: (hwId) => ctx.hw.find((h) => h.id === hwId) };
 }
 
 // ------------------------------------------------------------------ sổ tay kiến thức
