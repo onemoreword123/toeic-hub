@@ -193,7 +193,7 @@ function exLabels(blocks) {
   let h2 = '';
   blocks.forEach((b) => {
     if (b.t === 'h2' || b.t === 'h1') h2 = b.text;
-    if (b.t === 'ex') out[b.id] = b.kind === 'vocab' ? `${h2} — ghi nghĩa từ` : b.title;
+    if (b.t === 'ex') out[b.id] = b.kind === 'vocab' ? (h2 ? `${h2} — ghi nghĩa từ` : `Ghi nghĩa ${b.items.length} từ vựng`) : b.title;
   });
   return out;
 }
@@ -234,7 +234,7 @@ function homeworkSection(L, hw) {
 }
 
 function pickerHtml(L, ctx, editing) {
-  const labels = exLabels([...L.blocks, ...(L.homework?.blocks || [])]);
+  const labels = { ...exLabels(L.blocks), ...exLabels(L.homework?.blocks || []) };
   const chosen = new Set(editing?.exercises || exercisesOf(L.homework?.blocks || []).map((e) => e.id));
   const cls = exercisesOf(L.blocks);
   const row = (ex, extra = '') => `
