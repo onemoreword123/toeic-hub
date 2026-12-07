@@ -335,6 +335,18 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .who-tag.gv { background: #dcfce7; color: var(--green); }
 .memo-cta { background: linear-gradient(120deg, #fffbea, #fff); border-color: #efe3b0; }
 
+/* chọn bài cho homework */
+.picker { background: #f8fcf9; border-color: #bfe3cb; margin-top: .8rem; }
+.picker h3 { margin-top: 0; }
+.pick-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem 1.6rem; }
+.pick-cols h4 { margin-top: 0; }
+label.pick { flex-direction: row; align-items: flex-start; gap: .5rem; font-weight: 400; padding: .3rem .2rem; border-bottom: 1px dashed var(--line); }
+label.pick input { width: auto; margin-top: .25rem; }
+label.pick span { flex: 1; }
+.hw-list li { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.in-hw { display: block; background: #fdf0e1; color: var(--orange); border: 1px solid #f2d2ad; border-radius: 8px;
+  padding: .35rem .7rem; margin-bottom: .6rem; font-weight: 600; font-size: .9rem; }
+
 /* trang học sinh */
 table.students input.inline { padding: .3rem .45rem; }
 table.students input.num { width: 6rem; }

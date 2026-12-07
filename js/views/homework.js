@@ -135,17 +135,37 @@ function body(h) {
 }
 
 // ------------------------------------------------------------------ homework gắn bài học (chấm tự động)
+/** Các bài trong homework: bộ có sẵn, hoặc đúng các bài giáo viên đã chọn (cả bài trên lớp) */
+function hwBlocks(L, h) {
+  if (!h.exercises) return L.homework?.blocks || [];
+  const pick = new Set(h.exercises);
+  const cls = L.blocks.filter((b) => b.t === 'ex' && pick.has(b.id));
+  const hwx = (L.homework?.blocks || []).filter((b) => b.t === 'ex' && pick.has(b.id));
+  const out = [];
+  if (cls.length) {
+    out.push({ t: 'h2', text: '📚 Làm tiếp bài trên lớp' });
+    const photos = L.blocks.find((b) => b.t === 'photos');
+    if (photos && cls.some((e) => e.usesLessonPhotos)) out.push(photos);
+    out.push(...cls);
+  }
+  if (hwx.length) {
+    if (cls.length) out.push({ t: 'h2', text: '🏡 Bài tập về nhà' });
+    out.push(...hwx);
+  }
+  return out;
+}
+
 function lessonBody(h) {
   const open = `<p><a class="btn${h.status === 'assigned' && !isTeacher() ? '' : ' ghost'}" href="#/homework/${h.id}">${
     h.status === 'graded' ? 'Xem bài làm & đáp án' : isTeacher() ? 'Xem bài học sinh đang làm' : 'Làm bài →'}</a></p>`;
-  const score = h.status === 'graded'
+  const score = h.status === 'graded' && h.auto_total
     ? `<p class="big-score">${h.score}/${h.auto_total} <span class="muted small">câu đúng (chấm tự động)</span></p>` : '';
   if (isTeacher()) {
     return `${open}${score}
       <form class="grade-hw stack" data-id="${h.id}">
         <label>Nhận xét <textarea name="feedback" rows="3">${esc(h.feedback)}</textarea></label>
-        <div><button type="submit" value="grade" ${h.status === 'graded' ? '' : 'disabled title="Chờ học sinh nộp bài"'}>Lưu nhận xét</button>
-          ${h.status === 'graded' ? '<button type="submit" value="return" class="ghost">Cho làm lại</button>' : ''}</div>
+        <div><button type="submit" value="grade" ${h.status !== 'assigned' ? '' : 'disabled title="Chờ học sinh nộp bài"'}>${h.status === 'submitted' ? 'Chấm xong' : 'Lưu nhận xét'}</button>
+          ${h.status !== 'assigned' ? '<button type="submit" value="return" class="ghost">Cho làm lại</button>' : ''}</div>
       </form>`;
   }
   return `${open}${score}${h.status === 'graded' && h.feedback
@@ -156,11 +176,12 @@ async function run(main, id) {
   const h = await q(sb.from('homework').select('*').eq('id', id).single());
   if (!h.lesson_id) { location.hash = '#/homework'; return; }
   const L = await loadLesson(h.lesson_id);
-  if (!L?.homework) { main.innerHTML = '<div class="card">Không tìm thấy nội dung bài tập.</div>'; return; }
-  const blocks = L.homework.blocks;
+  if (!L) { main.innerHTML = '<div class="card">Không tìm thấy nội dung bài tập.</div>'; return; }
+  const blocks = hwBlocks(L, h);
+  if (!blocks.length) { main.innerHTML = '<div class="card">Bài tập này chưa có bài nào.</div>'; return; }
   const exs = exercisesOf(blocks);
   const graded = h.status === 'graded';
-  const canEdit = !graded && !isTeacher();
+  const canEdit = h.status === 'assigned' && !isTeacher();
   const prompts = exs.filter((e) => e.speak).map((e) => e.speak.prompt);
   const speaks = prompts.length
     ? await q(sb.from('speakings').select('id,prompt,status,score,max_score').eq('student_id', h.student_id).in('prompt', prompts))
@@ -171,11 +192,12 @@ async function run(main, id) {
   main.innerHTML = `
     <p><a href="#/homework">← Bài tập về nhà</a> · <a href="#/lessons/${L.id}">Xem lại ${esc(L.title)}</a></p>
     <h1>🏡 ${esc(h.title)} ${STATUS[h.status]}</h1>
-    ${graded ? `<div class="card result-banner">
+    ${graded && h.auto_total ? `<div class="card result-banner">
         <div class="big-score">${h.score}/${h.auto_total}</div>
         <div>câu đúng · chấm tự động lúc ${fmtDate(h.graded_at)}. Ô đỏ có đáp án đúng ở bên cạnh.</div>
         ${h.feedback ? `<div class="feedback" style="margin-top:.6rem"><b>Nhận xét:</b><br>${nl2br(h.feedback)}</div>` : ''}
-      </div>` : `<p class="muted">${h.due_date ? `Hạn nộp: ${dueLabel(h.due_date)} · ` : ''}${total} câu chấm tự động. Bài làm tự lưu.</p>`}
+      </div>` : graded && h.feedback ? `<div class="card feedback-card"><b>Nhận xét của giáo viên:</b><br>${nl2br(h.feedback)}</div>`
+      : h.status === 'submitted' ? '<p class="muted">Đã nộp — giáo viên sẽ nghe và chấm.</p>' : `<p class="muted">${h.due_date ? `Hạn nộp: ${dueLabel(h.due_date)} · ` : ''}${total} câu chấm tự động. Bài làm tự lưu.</p>`}
     <div class="lesson" id="hwBody">${renderBlocks(blocks, { mode: 'hw' })}</div>
     ${canEdit ? `<div class="card submit-bar">
         <span id="progress" class="muted"></span>
@@ -256,7 +278,7 @@ async function run(main, id) {
     dirty = false;
     const { data, error } = await sb.rpc('submit_homework', { p_homework: h.id, p_answers: collect() });
     if (error) { btn.disabled = false; return toast(error.message, 'err'); }
-    toast(`Đã nộp! Đúng ${data.score}/${data.total} câu 🌟`);
+    toast(data.total ? `Đã nộp! Đúng ${data.score}/${data.total} câu 🌟` : 'Đã nộp! Giáo viên sẽ nghe và chấm 🌟');
     unmountMemo();
     run(main, id);
   };

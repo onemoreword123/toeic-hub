@@ -33,7 +33,7 @@ export default {
     vocab('v12', ['announcement', 'attention', 'departure', 'delay', 'baggage claim',
       'umbrella', 'available', 'located', 'remind', 'apologize']),
 
-    { t: 'ex', id: 'ex1', title: 'Exercise 1. Which photo shows it? Choose the letter A–H.', cols: 4,
+    { t: 'ex', id: 'ex1', title: 'Exercise 1. Which photo shows it? Choose the letter A–H.', cols: 4, usesLessonPhotos: true,
       options: 'ABCDEFGH'.split(''),
       items: ['baggage claim', 'give directions', 'platform', 'umbrella', 'cashier', 'a blocked road', 'security check', 'a busy street']
         .map((w, i) => ({ id: String(i + 1), q: `${i + 1}. ${w} ___`, kind: 'select' })) },

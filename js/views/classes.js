@@ -174,38 +174,156 @@ async function lesson(main, id, focusEx) {
     unmountMemo();
   });
 
-  bindHomeworkSection(main, L, id);
+  bindHomeworkSection(main, L, id, { st, speaks, hw });
+
+  // bài đang là homework (chưa nộp): khóa nút Kiểm tra trên lớp, chỉ đường sang trang Bài tập
+  hw.filter((h) => h.status === 'assigned' && h.exercises).forEach((h) => h.exercises.forEach((exId) => {
+    const el = exEl(exId);
+    if (!el || el.querySelector('.in-hw')) return;
+    el.insertAdjacentHTML('afterbegin', `<a class="in-hw" href="#/homework/${h.id}">🏡 Bài này đang là bài tập về nhà — làm trong trang Bài tập →</a>`);
+    if (!isTeacher()) el.querySelectorAll('[data-act=check]').forEach((b) => (b.disabled = true));
+  }));
   if (focusEx) exEl(focusEx)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ------------------------------------------------------------------ bài tập về nhà: chọn bài
+/** Tên dễ hiểu cho từng bài tập (bảng từ vựng lấy theo tiêu đề mục) */
+function exLabels(blocks) {
+  const out = {};
+  let h2 = '';
+  blocks.forEach((b) => {
+    if (b.t === 'h2' || b.t === 'h1') h2 = b.text;
+    if (b.t === 'ex') out[b.id] = b.kind === 'vocab' ? `${h2} — ghi nghĩa từ` : b.title;
+  });
+  return out;
+}
+
+/** Bài trên lớp đã xong chưa (để gợi ý đưa sang homework) */
+function classStatus(ex, p, speaks) {
+  if (ex.pairs) return { done: true, label: 'luyện nghe' };
+  if (isGraded(ex)) {
+    if (!p?.results) {
+      const started = p && Object.keys(p.answers || {}).length;
+      return { done: false, label: started ? 'đang làm dở' : 'chưa làm' };
+    }
+    const r = Object.values(p.results);
+    const ok = r.filter((x) => x.ok).length;
+    return { done: ok === r.length, label: `${ok}/${r.length} đúng` };
+  }
+  if (ex.speak && !ex.items) {
+    const sp = speaks.find((x) => x.prompt === ex.speak.prompt);
+    return { done: !!sp && sp.status !== 'draft', label: sp && sp.status !== 'draft' ? 'đã nộp bài nói' : 'chưa ghi âm' };
+  }
+  const has = p && Object.keys(p.answers || {}).length;
+  return { done: !!has, label: has ? 'đã làm' : 'chưa làm' };
 }
 
 function homeworkSection(L, hw) {
   return `
     <section class="card hw-section">
-      <h2>🏡 Bài tập về nhà — ${esc(L.homework.title)}</h2>
-      ${hw.length ? `<ul class="list">${hw.map((h) => `<li>
+      <h2>🏡 Bài tập về nhà</h2>
+      ${hw.length ? `<ul class="list hw-list">${hw.map((h) => `<li>
         <a href="#/homework/${h.id}">${esc(h.title)}</a> ${STATUS[h.status]}
         ${h.status === 'graded' ? `<span class="tag green">${h.score}/${h.auto_total}</span>` : dueLabel(h.due_date)}
+        <span class="muted small">${h.exercises ? `${h.exercises.length} bài` : 'bộ có sẵn'}</span>
+        ${isTeacher() ? `${h.status === 'assigned' ? `<button class="small ghost" data-hw-edit="${h.id}">✏️ Sửa</button>` : ''}
+          <button class="small ghost danger" data-hw-del="${h.id}">🗑 Xóa</button>` : ''}
       </li>`).join('')}</ul>` : `<p class="muted">${isTeacher() ? 'Chưa giao bài tập về nhà cho bài này.' : 'Giáo viên chưa giao bài tập về nhà.'}</p>`}
-      ${isTeacher() ? `<form class="row" id="assignHw">
-        <label>Hạn nộp <input type="date" name="due_date"></label>
-        <button type="submit">Giao bài tập về nhà</button>
-      </form>` : ''}
+      ${isTeacher() ? '<div id="hwPicker"></div><p><button class="ghost" id="newHw">+ Giao bài tập về nhà</button></p>' : ''}
     </section>`;
 }
 
-function bindHomeworkSection(main, L, id) {
-  const f = $('#assignHw');
-  if (!f) return;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    await q(sb.from('homework').insert({
-      student_id: sid(), lesson_id: id, title: L.homework.title, skill: 'both',
-      due_date: f.due_date.value || null,
-      instructions: 'Làm trực tiếp trên site — phần trắc nghiệm và điền từ được chấm tự động khi nộp.',
-    }));
-    toast('Đã giao bài tập về nhà');
-    lesson(main, id);
+function pickerHtml(L, ctx, editing) {
+  const labels = exLabels([...L.blocks, ...(L.homework?.blocks || [])]);
+  const chosen = new Set(editing?.exercises || exercisesOf(L.homework?.blocks || []).map((e) => e.id));
+  const cls = exercisesOf(L.blocks);
+  const row = (ex, extra = '') => `
+    <label class="pick"><input type="checkbox" name="ex" value="${esc(ex.id)}" ${chosen.has(ex.id) ? 'checked' : ''}>
+      <span>${esc(labels[ex.id])}</span>${extra}</label>`;
+  return `
+    <form class="card picker" id="hwForm">
+      <h3>${editing ? '✏️ Sửa bài tập về nhà' : 'Giao bài tập về nhà'}</h3>
+      <div class="pick-cols">
+        <div>
+          <h4>Bài về nhà có sẵn</h4>
+          <p class="muted small">Bỏ tick bài không phù hợp.</p>
+          ${exercisesOf(L.homework?.blocks || []).map((ex) => row(ex)).join('') || '<p class="muted small">Không có.</p>'}
+        </div>
+        <div>
+          <h4>Bài trên lớp</h4>
+          <p class="muted small">Tick để đưa sang homework. Phần học sinh đã làm trên lớp được giữ lại để làm tiếp.</p>
+          ${cls.map((ex) => {
+            const st = classStatus(ex, ctx.st[ex.id], ctx.speaks);
+            return row(ex, ` <span class="tag ${st.done ? 'green' : 'orange'}">${esc(st.label)}</span>`);
+          }).join('')}
+          <p><button type="button" class="small ghost" id="pickUnfinished">Chọn tất cả bài chưa xong</button>
+            <button type="button" class="small ghost" id="pickNone">Bỏ chọn bài trên lớp</button></p>
+        </div>
+      </div>
+      <div class="row">
+        <label>Tên bài <input name="title" value="${esc(editing?.title || L.homework?.title || `${L.title} — Homework`)}" style="min-width:16rem"></label>
+        <label>Hạn nộp <input type="date" name="due_date" value="${esc(editing?.due_date || '')}"></label>
+        <button type="submit">${editing ? 'Lưu thay đổi' : 'Giao bài'}</button>
+        <button type="button" class="ghost" id="pickCancel">Hủy</button>
+      </div>
+    </form>`;
+}
+
+function bindHomeworkSection(main, L, id, ctx) {
+  const box = $('#hwPicker');
+  if (!box) return;
+  const cls = exercisesOf(L.blocks);
+
+  const open = (editing) => {
+    box.innerHTML = pickerHtml(L, ctx, editing);
+    $('#newHw').hidden = true;
+    const f = $('#hwForm');
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#pickCancel').onclick = () => { box.innerHTML = ''; $('#newHw').hidden = false; };
+    $('#pickUnfinished').onclick = () => cls.forEach((ex) => {
+      const cb = f.querySelector(`input[value="${CSS.escape(ex.id)}"]`);
+      if (cb) cb.checked = !classStatus(ex, ctx.st[ex.id], ctx.speaks).done;
+    });
+    $('#pickNone').onclick = () => cls.forEach((ex) => {
+      const cb = f.querySelector(`input[value="${CSS.escape(ex.id)}"]`);
+      if (cb) cb.checked = false;
+    });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const exercises = [...f.querySelectorAll('input[name=ex]:checked')].map((c) => c.value);
+      if (!exercises.length) return toast('Chọn ít nhất 1 bài', 'err');
+      // giữ phần đã làm trên lớp để học sinh làm tiếp
+      const answers = { ...(editing?.answers || {}) };
+      exercises.forEach((exId) => {
+        const p = ctx.st[exId];
+        if (!answers[exId] && p && Object.keys(p.answers || {}).length) answers[exId] = p.answers;
+      });
+      const row = { exercises, answers, title: f.title.value.trim() || L.homework?.title || L.title, due_date: f.due_date.value || null };
+      if (editing) {
+        await q(sb.from('homework').update(row).eq('id', editing.id));
+        toast('Đã lưu bài tập về nhà');
+      } else {
+        await q(sb.from('homework').insert({
+          ...row, student_id: sid(), lesson_id: id, skill: 'both',
+          instructions: 'Làm trực tiếp trên site — phần điền / chọn được chấm tự động khi nộp.',
+        }));
+        toast('Đã giao bài tập về nhà');
+      }
+      lesson(main, id);
+    };
   };
+
+  $('#newHw').onclick = () => open(null);
+  main.querySelectorAll('[data-hw-edit]').forEach((b) => (b.onclick = () =>
+    open(ctx.hw.find((h) => h.id === b.dataset.hwEdit))));
+  main.querySelectorAll('[data-hw-del]').forEach((b) => (b.onclick = async () => {
+    const h = ctx.hw.find((x) => x.id === b.dataset.hwDel);
+    const warn = h.status === 'assigned' ? '' : '\nHọc sinh đã nộp bài này — bài làm và điểm sẽ bị xóa luôn.';
+    if (!confirm(`Xóa “${h.title}”?${warn}\nKhông hoàn tác được.`)) return;
+    await q(sb.from('homework').delete().eq('id', h.id));
+    toast('Đã xóa');
+    lesson(main, id);
+  }));
 }
 
 // ------------------------------------------------------------------ sổ tay kiến thức
