@@ -39,3 +39,6 @@ Writing: sửa `js/prompts.js`. Speaking: sửa `js/speaking-prompts.js`.
 ## Thêm bài học mới
 1. Tạo `js/lessons/lesson-XX.js` (theo mẫu `lesson-01.js`) và thêm 1 dòng vào `js/lessons/index.js`; ảnh để trong `img/lesson-XX/`.
 2. Chạy file đáp án của bài đó trong Supabase SQL Editor (bảng `exercise_keys`).
+
+## Cập nhật code
+Sau khi sửa file JS/CSS, chạy `python3 tools/version.py` trước khi đẩy lên — trình duyệt sẽ tự tải bản mới (không cần Ctrl+F5).
