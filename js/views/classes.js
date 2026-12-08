@@ -26,8 +26,11 @@ async function list(main) {
       <a class="btn ghost" href="#/lessons/notes">📒 Sổ tay kiến thức</a>
       <a class="btn ghost" href="#/log">🗓 Nhật ký buổi học</a>
     </div>
+    ${[['speaking', '🎙 Speaking'], ['writing', '✍️ Writing']].map(([sk, label]) => {
+      const group = lessons.filter((L, i) => (LESSONS[i].skill || 'speaking') === sk);
+      return group.length ? `<h2 class="skill-h" id="${sk}">${label}</h2>
     <div class="lesson-grid">
-      ${lessons.map((L) => {
+      ${group.map((L) => {
         const exs = exercisesOf(L.blocks).filter(isGraded);
         const mine = rows.filter((r) => r.lesson_id === L.id);
         const done = exs.filter((e) => mine.some((r) => r.exercise_id === e.id && r.results)).length;
@@ -42,7 +45,8 @@ async function list(main) {
             ? `<span class="tag green">${h.score}/${h.auto_total}</span>` : STATUS[h.status]} ${h.status === 'assigned' ? dueLabel(h.due_date) : ''}</div>` : ''}
         </a>`;
       }).join('')}
-    </div>`;
+    </div>` : '';
+    }).join('')}`;
 }
 
 // ------------------------------------------------------------------ 1 bài học

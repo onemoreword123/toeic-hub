@@ -29,12 +29,12 @@ export function speak(text, rate = 0.85) {
 const sayBtn = (text, label = '🔊') =>
   `<button type="button" class="say-btn" data-say="${esc(text)}" title="Nghe phát âm" aria-label="Nghe phát âm">${label}</button>`;
 
-export const isGraded = (ex) => !!ex.cloze || (ex.items || []).some((i) => GRADED.has(i.kind));
+export const isGraded = (ex) => (ex.cloze ? GRADED.has(ex.clozeKind || 'blank') : (ex.items || []).some((i) => GRADED.has(i.kind)));
 export const exercisesOf = (blocks) => blocks.filter((b) => b.t === 'ex');
 
 /** Tổng số ô được chấm của một bài tập */
 export function gradedCount(ex) {
-  if (ex.cloze) return (ex.cloze.match(/\[\[\w+\]\]/g) || []).length;
+  if (ex.cloze) return GRADED.has(ex.clozeKind || 'blank') ? (ex.cloze.match(/\[\[\w+\]\]/g) || []).length : 0;
   return (ex.items || []).filter((i) => GRADED.has(i.kind)).length;
 }
 
@@ -145,6 +145,7 @@ function exercise(ex, o) {
       '<span class="score"></span>');
   }
   if (o.mode === 'hw' && isGraded(ex)) acts.push('<span class="score"></span>');
+  if (ex.timer) acts.push(`<button type="button" class="small ghost timer" data-sec="${ex.timer}">⏱ Bấm giờ ${fmtSec(ex.timer)}</button>`);
   if (ex.model) acts.push(sayBtn(ex.model, '🔊 Nghe mẫu').replace('say-btn', 'say-btn small ghost model'));
   if (ex.speak) {
     acts.push(`<button type="button" class="small speak" data-act="speak">${esc(ex.speak.label)}</button>`,
@@ -154,9 +155,34 @@ function exercise(ex, o) {
     ${vocab ? `<div class="muted small">${esc(ex.title)}</div>` : `<h4 class="ex-title">${esc(ex.title)}</h4>`}
     ${ex.intro ? `<p class="ex-intro">${esc(ex.intro)}</p>` : ''}
     ${ex.photos ? photos(ex.photos, true) : ''}${box}${body}
-    ${ex.reveal ? `<details class="reveal"><summary>👀 Xem đáp án phần khoanh</summary><div>${ex.reveal}</div></details>` : ''}
+    ${ex.reveal ? `<details class="reveal"><summary>${esc(ex.revealLabel || '👀 Xem đáp án phần khoanh')}</summary><div>${ex.reveal}</div></details>` : ''}
     ${acts.length ? `<div class="ex-actions">${acts.join('')}</div>` : ''}
   </section>`;
+}
+
+// ---------------------------------------------------------------- ⏱ bấm giờ làm bài
+const fmtSec = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+function runTimer(btn) {
+  if (btn._iv) { // đang chạy → dừng
+    clearInterval(btn._iv); btn._iv = null;
+    btn.textContent = `⏱ Bấm giờ ${fmtSec(+btn.dataset.sec)}`; btn.classList.remove('on', 'over');
+    return;
+  }
+  const end = Date.now() + btn.dataset.sec * 1000;
+  btn.classList.add('on');
+  const tick = () => {
+    if (!btn.isConnected) { clearInterval(btn._iv); return; }
+    const left = Math.round((end - Date.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(btn._iv); btn._iv = null;
+      btn.textContent = '⏰ Hết giờ!'; btn.classList.replace('on', 'over');
+      toast('⏰ Hết giờ!');
+      return;
+    }
+    btn.textContent = `⏱ ${fmtSec(left)} · bấm để dừng`;
+  };
+  tick();
+  btn._iv = setInterval(tick, 1000);
 }
 
 // ---------------------------------------------------------------- đọc / ghi câu trả lời
@@ -237,7 +263,7 @@ export function setReadOnly(root, ro) {
 export function bindExercises(root, h) {
   root.addEventListener('click', (e) => {
     const t = e.target;
-    if (t.matches('.photos img')) { t.classList.toggle('zoom'); return; } // bấm ảnh để phóng to
+    if (t.matches('.photos img, .wpic img')) { t.classList.toggle('zoom'); return; } // bấm ảnh để phóng to
     const sayEl = t.closest('[data-say], .say');
     if (sayEl && root.contains(sayEl)) {
       const txt = sayEl.dataset.say || sayEl.textContent.toLowerCase(); // chữ IN HOA (trọng âm) đọc như chữ thường
@@ -281,6 +307,8 @@ export function bindExercises(root, h) {
       h.onchange?.(t.closest('[data-ex]').dataset.ex);
       return;
     }
+    const tm = t.closest('.timer');
+    if (tm) { runTimer(tm); return; }
     const btn = t.closest('[data-act]');
     if (btn && root.contains(btn)) {
       h['on' + btn.dataset.act]?.(btn.closest('[data-ex]').dataset.ex, btn);

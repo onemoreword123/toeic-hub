@@ -19,7 +19,7 @@ export default async function homework(main, params = []) {
 
   main.innerHTML = `
     <div class="row between"><h1>Bài tập về nhà</h1>
-      ${isTeacher() ? `<a class="btn" href="#/lessons/${LESSONS[LESSONS.length - 1].id}/assign">+ Giao homework từ bài học</a>` : ''}</div>
+      ${isTeacher() ? `<span class="row">${LESSONS.map((l) => `<a class="btn small" href="#/lessons/${l.id}/assign">+ Giao homework ${esc(l.title)}</a>`).join('')}</span>` : ''}</div>
     ${isTeacher() ? `
       <details class="card" id="newBox">
         <summary><b>+ Giao bài mới</b></summary>

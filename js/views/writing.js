@@ -1,6 +1,7 @@
 import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, STATUS, toast, wordCount, fmtDuration,
   onLeave, runLeave, $, $$ } from '../lib.js';
 import { TASKS, randomPrompt } from '../prompts.js';
+import { LESSONS } from '../lessons/index.js';
 
 export default async function writing(main, params) {
   if (params[0]) return editor(main, params[0]);
@@ -15,6 +16,9 @@ async function list(main) {
 
   main.innerHTML = `
     <h1>Writing</h1>
+    ${LESSONS.some((l) => l.skill === 'writing') ? `<div class="card"><h3 style="margin-top:0">📘 Bài học Writing</h3>
+      <div class="row">${LESSONS.filter((l) => l.skill === 'writing').map((l) =>
+        `<a class="btn ghost" href="#/lessons/${l.id}"><b>${esc(l.title)}</b>&nbsp;· ${esc(l.subtitle)}</a>`).join('')}</div></div>` : ''}
     <details class="card" id="newBox" ${!isTeacher() && rows.length === 0 ? 'open' : ''}>
       <summary><b>${isTeacher() ? '+ Giao đề viết' : '+ Viết bài mới'}</b></summary>
       <form class="stack" id="newW">

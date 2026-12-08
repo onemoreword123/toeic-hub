@@ -383,3 +383,25 @@ table.students td { vertical-align: middle; }
 .memo-rz.sw { left: 0; bottom: 0; width: 18px; height: 18px; cursor: nesw-resize; }
 .memo-rz.s { left: 14px; }
 .memo-panel.dragging { user-select: none; }
+
+/* Lesson 2 — Writing: nhóm theo kỹ năng, ô viết câu kèm tranh */
+.skill-h { margin: 1.4rem 0 .6rem; font-size: 1.15rem; color: var(--brand); }
+.wpics { display: grid; gap: .9rem; }
+.wpic { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: .9rem; align-items: start;
+  padding: .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.wpic figure { margin: 0; text-align: center; }
+.wpic img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
+.wpic img.zoom { position: fixed; inset: 5vh 5vw; width: 90vw; height: 90vh; object-fit: contain; aspect-ratio: auto; z-index: 50; background: #000c; }
+.wpic figcaption { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: .2rem; }
+.wpic-q { margin: 0 0 .4rem; }
+.wpic textarea { width: 100%; margin-bottom: .4rem; }
+.kw { font-weight: 700; background: #e7f3ea; padding: .05rem .4rem; border-radius: 5px; }
+.choice-q { margin-bottom: .6rem; }
+.choice-q p { margin: .2rem 0; }
+.choice-q ol { margin: .1rem 0 0; }
+.svo td { vertical-align: middle; }
+.svo input.blank { width: 100%; min-width: 7rem; }
+.bad-ex { text-decoration: line-through; text-decoration-color: #c0392b; color: #7a2d22; }
+.timer.on { background: #fff4d6; border-color: #e0b84a; }
+.timer.over { background: #fde2df; border-color: #c0392b; color: #a0281b; }
+@media (max-width: 600px) { .wpic { grid-template-columns: 1fr; } }
