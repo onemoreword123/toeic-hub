@@ -405,3 +405,4 @@ table.students td { vertical-align: middle; }
 .timer.on { background: #fff4d6; border-color: #e0b84a; }
 .timer.over { background: #fde2df; border-color: #c0392b; color: #a0281b; }
 @media (max-width: 600px) { .wpic { grid-template-columns: 1fr; } }
+.students input[name=contact_email] { min-width: 14rem; }

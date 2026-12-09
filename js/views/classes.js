@@ -1,4 +1,4 @@
-import { sb, q, sid, isTeacher, esc, fmtDate, toast, onLeave, $, STATUS, dueLabel } from '../lib.js';
+import { sb, q, sid, isTeacher, esc, fmtDate, toast, onLeave, $, STATUS, dueLabel, sendHomeworkMail, mailedLabel } from '../lib.js';
 import { LESSONS, loadLesson } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, isGraded, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
@@ -240,6 +240,7 @@ function homeworkSection(L, hw) {
         ${h.status === 'graded' ? `<span class="tag green">${h.score}/${h.auto_total}</span>` : dueLabel(h.due_date)}
         <span class="muted small">${h.exercises ? `${h.exercises.length} bài` : 'bộ có sẵn'}</span>
         ${isTeacher() ? `${h.status === 'assigned' ? `<button class="small ghost" data-hw-edit="${h.id}">✏️ Sửa</button>` : ''}
+          <button class="small ghost" data-hw-mail="${h.id}">📧 Gửi mail</button> ${mailedLabel(h)}
           <button class="small ghost danger" data-hw-del="${h.id}">🗑 Xóa</button>` : ''}
       </li>`).join('')}</ul>` : `<p class="muted">${isTeacher() ? 'Chưa giao bài tập về nhà cho bài này.' : 'Giáo viên chưa giao bài tập về nhà.'}</p>`}
       ${isTeacher() ? '<div id="hwPicker"></div><p><button class="ghost" id="newHw">+ Giao bài tập về nhà</button></p>' : ''}
@@ -276,7 +277,8 @@ function pickerHtml(L, ctx, editing) {
       <div class="row">
         <label>Tên bài <input name="title" value="${esc(editing?.title || L.homework?.title || `${L.title} — Homework`)}" style="min-width:16rem"></label>
         <label>Hạn nộp <input type="date" name="due_date" value="${esc(editing?.due_date || '')}"></label>
-        <button type="submit">${editing ? 'Lưu thay đổi' : 'Giao bài'}</button>
+        <button type="submit" value="save">${editing ? 'Lưu thay đổi' : 'Giao bài'}</button>
+        <button type="submit" value="mail" class="ghost">${editing ? 'Lưu & 📧 gửi mail' : 'Giao & 📧 gửi mail'}</button>
         <button type="button" class="ghost" id="pickCancel">Hủy</button>
       </div>
     </form>`;
@@ -312,16 +314,20 @@ function bindHomeworkSection(main, L, id, ctx) {
         if (!answers[exId] && p && Object.keys(p.answers || {}).length) answers[exId] = p.answers;
       });
       const row = { exercises, answers, title: f.title.value.trim() || L.homework?.title || L.title, due_date: f.due_date.value || null };
+      const wantMail = e.submitter?.value === 'mail';
+      let hwId = editing?.id;
       if (editing) {
         await q(sb.from('homework').update(row).eq('id', editing.id));
         toast('Đã lưu bài tập về nhà');
       } else {
-        await q(sb.from('homework').insert({
+        const [created] = await q(sb.from('homework').insert({
           ...row, student_id: sid(), lesson_id: id, skill: 'both',
           instructions: 'Làm trực tiếp trên site — phần điền / chọn được chấm tự động khi nộp.',
-        }));
+        }).select('id'));
+        hwId = created.id;
         toast('Đã giao bài tập về nhà');
       }
+      if (wantMail) await sendHomeworkMail(hwId);
       lesson(main, id);
     };
   };
@@ -329,6 +335,11 @@ function bindHomeworkSection(main, L, id, ctx) {
   $('#newHw').onclick = () => open(null);
   main.querySelectorAll('[data-hw-edit]').forEach((b) => (b.onclick = () =>
     open(ctx.hw.find((h) => h.id === b.dataset.hwEdit))));
+  main.querySelectorAll('[data-hw-mail]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    if (await sendHomeworkMail(b.dataset.hwMail)) lesson(main, id);
+    else b.disabled = false;
+  }));
   main.querySelectorAll('[data-hw-del]').forEach((b) => (b.onclick = async () => {
     const h = ctx.hw.find((x) => x.id === b.dataset.hwDel);
     const warn = h.status === 'assigned' ? '' : '\nHọc sinh đã nộp bài này — bài làm và điểm sẽ bị xóa luôn.';

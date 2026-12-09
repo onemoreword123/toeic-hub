@@ -149,3 +149,22 @@ export function activityStrip(set, days = 14) {
   return `<div class="strip">${cells.join('')}</div>
     <p class="streak">${streak > 0 ? `🌱 Chuỗi <b>${streak}</b> ngày học liên tiếp` : 'Hôm nay bắt đầu một chuỗi mới nhé!'}</p>`;
 }
+
+// ---------------------------------------------------------------- 📧 gửi mail báo homework (giáo viên bấm duyệt)
+export const mailedLabel = (h) => (h.emailed_at
+  ? `<span class="tag green" title="Đã gửi mail">📧 đã gửi ${new Date(h.emailed_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>` : '');
+export async function sendHomeworkMail(hwId, { ask = true } = {}) {
+  const st = state.students.find((s) => s.id === state.studentId);
+  const to = st?.contact_email;
+  if (!to) { toast('Học sinh chưa có email nhận thư — thêm ở trang Học sinh.', 'err'); return false; }
+  if (ask && !confirm(`Gửi mail báo bài tập (kèm link) tới ${to}?`)) return false;
+  const { data, error } = await sb.functions.invoke('send-homework-mail', { body: { homework_id: hwId } });
+  if (error) {
+    let msg = error.message;
+    try { msg = (await error.context.json()).error || msg; } catch { /* giữ thông báo gốc */ }
+    toast(msg, 'err');
+    return false;
+  }
+  toast(`📧 Đã gửi mail tới ${data.to}`);
+  return true;
+}

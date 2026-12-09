@@ -1,5 +1,5 @@
 import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, dueLabel, SKILL, STATUS, toast, formData,
-  wordCount, onLeave, $, $$ } from '../lib.js';
+  wordCount, onLeave, $, $$, sendHomeworkMail, mailedLabel } from '../lib.js';
 import { loadLesson, LESSONS } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, setReadOnly,
   isGraded, gradedCount, exercisesOf } from '../exercise.js';
@@ -30,7 +30,8 @@ export default async function homework(main, params = []) {
             <label>Hạn nộp <input type="date" name="due_date"></label>
           </div>
           <label>Hướng dẫn <textarea name="instructions" rows="4" placeholder="Yêu cầu cụ thể, bài số mấy, link tài liệu…"></textarea></label>
-          <div><button type="submit">Giao bài</button></div>
+          <div><button type="submit" value="save">Giao bài</button>
+            <button type="submit" value="mail" class="ghost">Giao & 📧 gửi mail</button></div>
         </form>
       </details>` : ''}
     ${groups.map(([st, label]) => {
@@ -45,8 +46,9 @@ export default async function homework(main, params = []) {
     e.preventDefault();
     const d = formData(newForm);
     if (!d.due_date) d.due_date = null;
-    await q(sb.from('homework').insert({ ...d, student_id: sid() }));
+    const [created] = await q(sb.from('homework').insert({ ...d, student_id: sid() }).select('id'));
     toast('Đã giao bài');
+    if (e.submitter?.value === 'mail') await sendHomeworkMail(created.id);
     homework(main);
   };
 
@@ -82,6 +84,11 @@ export default async function homework(main, params = []) {
     toast(action === 'return' ? 'Đã trả lại cho học sinh sửa' : 'Đã chấm');
     homework(main);
   }));
+  $$('[data-mail]', main).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    if (await sendHomeworkMail(b.dataset.mail)) homework(main);
+    else b.disabled = false;
+  }));
   $$('[data-del]', main).forEach((b) => (b.onclick = async () => {
     if (!confirm('Xóa bài tập này? Bài làm và điểm (nếu có) cũng bị xóa, không hoàn tác được.')) return;
     await q(sb.from('homework').delete().eq('id', b.dataset.del));
@@ -98,12 +105,14 @@ function item(h) {
       ${h.status === 'assigned' ? dueLabel(h.due_date) : ''}
       ${h.status === 'graded' && h.score !== null ? `<span class="tag green">Điểm: ${esc(h.score)}${h.auto_total ? `/${h.auto_total}` : ''}</span>` : ''}
       ${h.lesson_id ? '<span class="tag">tự chấm</span>' : ''}
+      ${isTeacher() ? mailedLabel(h) : ''}
     </summary>
     ${h.instructions ? `<div class="instructions">${nl2br(h.instructions)}</div>` : ''}
     <p class="muted small">Giao ngày ${fmtDate(h.created_at)}${h.due_date ? ` · hạn ${fmtDate(h.due_date)}` : ''}
       ${h.submitted_at ? ` · nộp ${fmtDate(h.submitted_at)}` : ''}</p>
     ${body(h)}
-    ${isTeacher() && !h.lesson_id ? `<p><button class="ghost small danger" data-del="${h.id}">Xóa bài tập</button></p>` : ''}
+    ${isTeacher() && !h.lesson_id ? `<p><button class="ghost small" data-mail="${h.id}">📧 Gửi mail cho học sinh</button>
+      <button class="ghost small danger" data-del="${h.id}">Xóa bài tập</button></p>` : ''}
   </details>`;
 }
 
@@ -164,6 +173,7 @@ function lessonBody(h) {
   if (isTeacher()) {
     const manage = `<p class="row">
       ${h.status === 'assigned' ? `<a class="btn ghost small" href="#/lessons/${h.lesson_id}/edit-${h.id}">✏️ Sửa bài (chọn lại bài tập)</a>` : ''}
+      <button class="small ghost" data-mail="${h.id}">📧 Gửi mail cho học sinh</button>
       <button class="small ghost danger" data-del="${h.id}">🗑 Xóa homework này</button></p>`;
     return `${open}${score}${manage}
       <form class="grade-hw stack" data-id="${h.id}">

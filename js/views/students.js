@@ -30,7 +30,7 @@ function refreshPicker() {
 }
 
 async function refreshStudents() {
-  state.students = await q(sb.from('profiles').select('id,full_name,email,target_score,created_at')
+  state.students = await q(sb.from('profiles').select('id,full_name,email,target_score,created_at,contact_email')
     .eq('role', 'student').order('full_name'));
   if (!state.students.some((s) => s.id === state.studentId)) state.studentId = state.students[0]?.id || null;
 }
@@ -63,11 +63,12 @@ export default async function students(main) {
     <section class="card table-wrap">
       <h3>Danh sách (${state.students.length})</h3>
       ${state.students.length === 0 ? '<p class="muted">Chưa có học sinh.</p>' : `<table class="students">
-        <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Mục tiêu</th><th>Ngày tạo</th><th></th></tr></thead>
+        <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Email nhận thư</th><th>Mục tiêu</th><th>Ngày tạo</th><th></th></tr></thead>
         <tbody>${state.students.map((s) => `
           <tr data-id="${s.id}">
             <td><input class="inline" name="full_name" value="${esc(s.full_name)}"></td>
             <td><code>${esc(userOf(s.email))}</code></td>
+            <td><input class="inline" name="contact_email" type="email" placeholder="email để nhận mail bài tập" value="${esc(s.contact_email)}"></td>
             <td><input class="inline num" name="target_score" type="number" min="10" max="990" step="5" value="${s.target_score ?? ''}"></td>
             <td class="muted small">${fmtDate(s.created_at)}</td>
             <td class="actions">
@@ -122,8 +123,10 @@ Mật khẩu: ${esc(body.password)}</pre>
     if (b.dataset.act === 'save') {
       const full_name = tr.querySelector('[name=full_name]').value.trim();
       const t = tr.querySelector('[name=target_score]').value;
+      const contact_email = tr.querySelector('[name=contact_email]').value.trim() || null;
       if (!full_name) return toast('Tên không được để trống', 'err');
-      await q(sb.from('profiles').update({ full_name, target_score: t ? Number(t) : null }).eq('id', id));
+      if (contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact_email)) return toast('Email chưa đúng', 'err');
+      await q(sb.from('profiles').update({ full_name, target_score: t ? Number(t) : null, contact_email }).eq('id', id));
       toast('Đã lưu');
       await refreshStudents();
       refreshPicker();

@@ -55,7 +55,7 @@ async function loadUser(user) {
   }
   state.profile = profile;
   if (isTeacher()) {
-    state.students = await q(sb.from('profiles').select('id,full_name,email,target_score')
+    state.students = await q(sb.from('profiles').select('id,full_name,email,target_score,contact_email')
       .eq('role', 'student').order('full_name'));
     const saved = store.get('studentId');
     state.studentId = state.students.find((s) => s.id === saved)?.id || state.students[0]?.id || null;
