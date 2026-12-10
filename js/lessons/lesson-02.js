@@ -224,7 +224,7 @@ export default {
       { t: 'h1', text: 'C. Writing', for: ['hv7', 'hw7', 'hw8'] },
       { t: 'h2', text: 'HW 7. Learn the new words first. Then write ONE sentence for each picture with both words.', for: ['hv7', 'hw7'] },
       vocab('hv7', V_HW4),
-      { t: 'ex', id: 'hw7', title: 'HW 7. Write ONE sentence for each picture with both words.',
+      { t: 'ex', id: 'hw7', title: 'Photos O–R · write ONE sentence for each picture with both words.',
         clozeKind: 'free',
         cloze: `<div class="wpics">${[['o', 'wait / bus'], ['p', 'take out / cash'], ['q', 'family / bed'], ['r', 'taxis / street']]
           .map(([ph, w]) => pic(ph, ph.toUpperCase(), '', w, [ph])).join('')}</div>` },
