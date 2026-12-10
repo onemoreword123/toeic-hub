@@ -29,11 +29,12 @@ export function speak(text, rate = 0.85) {
 const sayBtn = (text, label = '🔊') =>
   `<button type="button" class="say-btn" data-say="${esc(text)}" title="Nghe phát âm" aria-label="Nghe phát âm">${label}</button>`;
 
-export const isGraded = (ex) => (ex.cloze ? GRADED.has(ex.clozeKind || 'blank') : (ex.items || []).some((i) => GRADED.has(i.kind)));
+export const isGraded = (ex) => !ex.ungraded && (ex.cloze ? GRADED.has(ex.clozeKind || 'blank') : (ex.items || []).some((i) => GRADED.has(i.kind)));
 export const exercisesOf = (blocks) => blocks.filter((b) => b.t === 'ex');
 
 /** Tổng số ô được chấm của một bài tập */
 export function gradedCount(ex) {
+  if (ex.ungraded) return 0;
   if (ex.cloze) return GRADED.has(ex.clozeKind || 'blank') ? (ex.cloze.match(/\[\[\w+\]\]/g) || []).length : 0;
   return (ex.items || []).filter((i) => GRADED.has(i.kind)).length;
 }

@@ -410,3 +410,15 @@ table.students td { vertical-align: middle; }
 .timer.over { background: #fde2df; border-color: #c0392b; color: #a0281b; }
 @media (max-width: 600px) { .wpic > figure { max-width: none; } }
 .students input[name=contact_email] { min-width: 14rem; }
+
+/* Lesson 3 — đọc theo cụm, bảng số, quảng cáo, bảng tự kiểm tra */
+.chunks { line-height: 2.1; font-size: 1.05rem; }
+.chunk { padding: .1rem .3rem; border-radius: 6px; background: #eef7f0; cursor: pointer; }
+.chunk:hover { background: #d7eedd; }
+.cut { color: #b45309; font-weight: 700; margin: 0 .1rem; }
+.num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.num { padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 1.05rem; }
+.num .say { font-weight: 700; }
+.ad { line-height: 2.2; padding: .7rem .9rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.ad select { margin: 0 .2rem; }
+.selfcheck td:not(:first-child) { text-align: center; }

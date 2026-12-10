@@ -2,6 +2,7 @@
 export const LESSONS = [
   { id: 'lesson-01', title: 'Lesson 1', skill: 'speaking', subtitle: 'Read aloud (Q1–2) · Âm cuối -s / -ed · Trọng âm', load: () => import('./lesson-01.js') },
   { id: 'lesson-02', title: 'Lesson 2', skill: 'writing', subtitle: 'Write a sentence based on a picture (Q1–5) · S + is/are + V-ing + O', load: () => import('./lesson-02.js') },
+  { id: 'lesson-03', title: 'Lesson 3', skill: 'speaking', subtitle: 'Read a text aloud (Q1–2) · Đọc tự nhiên: ngắt theo cụm, xuống giọng, đọc đúng số', load: () => import('./lesson-03.js') },
 ];
 
 const cache = {};
