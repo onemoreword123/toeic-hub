@@ -246,9 +246,15 @@ input:disabled, select:disabled { color: var(--text); opacity: 1; }
 .mk .w.click { cursor: pointer; border-radius: 3px; padding: 0 1px; }
 .mk .w.click:hover { background: var(--brand-soft); }
 .mk .w.on { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--brand); font-weight: 700; }
-.mk .gap { display: inline-block; width: .7em; text-align: center; cursor: pointer; border-radius: 3px; }
+.mk { text-align: left; }
+/* khoảng trống giữa 2 từ: có chiều cao để bấm được, hiện chấm mờ để biết chỗ bấm */
+.mk .gap { display: inline-block; width: 1em; height: 1.5em; line-height: 1.5em; vertical-align: middle;
+  text-align: center; cursor: pointer; border-radius: 4px; }
+.mk .gap::after { content: '·'; color: #c3cfc6; }
 .mk .gap:hover { background: var(--brand-soft); }
+.mk .gap:hover::after { content: '/'; color: #9ab3a1; }
 .mk .gap.on::after { content: '/'; color: var(--red); font-weight: 800; }
+.mk.ro .gap:not(.on)::after { content: ''; }
 .mk.ro .click { cursor: default; }
 .mk.ro .gap:not(.on) { width: .3em; }
 
