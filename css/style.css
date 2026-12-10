@@ -428,3 +428,5 @@ table.students td { vertical-align: middle; }
 .ad { line-height: 2.2; padding: .7rem .9rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
 .ad select { margin: 0 .2rem; }
 .selfcheck td:not(:first-child) { text-align: center; }
+.pairs { line-height: 2; padding-left: 1.4rem; font-size: 1.05rem; }
+.pairs li { margin-bottom: .3rem; }

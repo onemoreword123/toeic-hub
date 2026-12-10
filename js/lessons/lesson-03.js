@@ -36,6 +36,22 @@ const EX3 = [['8:45', 'eight forty-five'], ['6:00', "six o'clock"], ['$12', 'twe
   ['15%', 'fifteen percent'], ['May 21', 'May twenty-first'], ['10 a.m.', 'ten A M'], ['Room 304', 'room three oh four'],
   ['Park St.', 'Park Street'], ['50% off', 'fifty percent off']];
 
+// Ex 4: cặp câu có số — bấm câu để nghe cách đọc
+const PAIRS = [
+  ['The store opens at 7:30 a.m. on weekdays. On Sundays, it opens at 10:00.',
+    'The store opens at seven thirty A M on weekdays. On Sundays, it opens at ten o\'clock.'],
+  ['This jacket usually costs $89. Today, it is only $59.99.',
+    'This jacket usually costs eighty-nine dollars. Today, it is only fifty-nine ninety-nine.'],
+  ['All shoes are 40% off this week. The sale ends on April 14.',
+    'All shoes are forty percent off this week. The sale ends on April fourteenth.'],
+  ['Our new café is located at 18 River St. Call us at 555-0136 to book a table.',
+    'Our new café is located at eighteen River Street. Call us at five five five, oh one three six, to book a table.'],
+  ['The meeting will be held in Room 512. It starts at 2:15 p.m. and ends at 4:00.',
+    'The meeting will be held in room five twelve. It starts at two fifteen P M and ends at four o\'clock.'],
+  ['Over 3,000 customers visited us in 2025. This year, we hope to welcome 5,000.',
+    'Over three thousand customers visited us in twenty twenty-five. This year, we hope to welcome five thousand.'],
+];
+
 export default {
   id: 'lesson-03',
   title: 'Lesson 3',
@@ -122,7 +138,12 @@ export default {
       intro: 'Đọc to từng mục trước, rồi bấm vào mục đó để nghe kiểm tra.',
       cloze: `<div class="num-grid">${EX3.map(([w, say], i) => `<span class="num"><span class="muted">${i + 1}</span> ${S(w, say)}</span>`).join('')}</div>` },
 
-    { t: 'ex', id: 'ex4', title: 'Exercise 4. Đọc nhại (echo reading). Nhại lại y hệt từng cụm: chỗ ngắt, chỗ nhấn, giọng xuống cuối câu. Sau đó tự đọc cả đoạn.',
+    { t: 'ex', id: 'ex3b', title: 'Exercise 4. Read each pair of sentences aloud. Đọc theo cụm, xuống giọng ➘ ở cuối mỗi câu, đọc đúng số.',
+      ungraded: true,
+      intro: 'Đọc to từng cặp câu trước, rồi bấm vào câu để nghe kiểm tra.',
+      cloze: `<ol class="pairs">${PAIRS.map(([txt, say]) => `<li>${S(txt, say)}</li>`).join('')}</ol>
+        <p class="rule"><b>Số mới:</b> số điện thoại đọc từng số (0 đọc là "oh"); 3,000 = three thousand; năm 2025 = twenty twenty-five.</p>` },
+    { t: 'ex', id: 'ex4', title: 'Exercise 5. Đọc nhại (echo reading). Nhại lại y hệt từng cụm: chỗ ngắt, chỗ nhấn, giọng xuống cuối câu. Sau đó tự đọc cả đoạn.',
       ungraded: true,
       intro: 'Bấm từng cụm để nghe → dừng → nhại lại. Chữ đậm là chỗ nhấn.',
       cloze: chunked(ECHO),
@@ -130,21 +151,21 @@ export default {
       reveal: '<i>Đọc nhại là cách nhanh nhất để đọc tự nhiên: không cần nhớ quy tắc, chỉ cần bắt chước.</i>',
       revealLabel: '💡 Vì sao nên đọc nhại?' },
 
-    { t: 'ex', id: 'ex5', title: 'Exercise 5. Choose ➘ or ➚ at the end of each sentence. Then read the ad.',
+    { t: 'ex', id: 'ex5', title: 'Exercise 6. Choose ➘ or ➚ at the end of each sentence. Then read the ad.',
       options: ['➘', '➚'], clozeKind: 'select',
       cloze: `<p class="ad">Are you tired of cooking every night? [[1]] Try Fresh Box meal kits. [[2]] We deliver fresh food to your door every week. [[3]] What are you waiting for? [[4]] Order today and get your first box free. [[5]]</p>` },
 
     // ---------------------------------------------------------------- 4
     { t: 'h1', text: '4. TOEIC Q1–2: Read a text aloud' },
     { t: 'html', html: '<p>Dùng thói quen 45 giây ở mục 2.4.</p>' },
-    { t: 'ex', id: 'ex6', title: 'Exercise 6. Question 1 (advertisement). 45 seconds to prepare, 45 seconds to read.',
+    { t: 'ex', id: 'ex6', title: 'Exercise 7. Question 1 (advertisement). 45 seconds to prepare, 45 seconds to read.',
       intro: 'Bấm vào khoảng trống để đánh dấu / ; bấm vào từ để đánh dấu từ cần nhấn.',
       items: [{ id: 'text', kind: 'mark', mode: 'both', q: EX6 }],
       reveal: `<b>Mẫu đánh dấu:</b>${chunked(EX6_MARKED)}`,
       revealLabel: '👀 Xem mẫu đánh dấu',
       model: EX6,
-      speak: { task_type: 'read_aloud', label: '🎙 Ghi âm Exercise 6 (45 giây)', prompt: EX6 } },
-    { t: 'ex', id: 'ex7', title: 'Exercise 7. Question 2 (store announcement). Real test time. No marking on the text.',
+      speak: { task_type: 'read_aloud', label: '🎙 Ghi âm Exercise 7 (45 giây)', prompt: EX6 } },
+    { t: 'ex', id: 'ex7', title: 'Exercise 8. Question 2 (store announcement). Real test time. No marking on the text.',
       intro: EX7,
       speak: { task_type: 'read_aloud', label: '🎙 Thi thử Q2 (45 giây chuẩn bị · 45 giây đọc)', prompt: EX7 } },
   ],
