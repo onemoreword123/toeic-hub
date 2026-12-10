@@ -30,8 +30,7 @@ export default async function homework(main, params = []) {
             <label>Hạn nộp <input type="date" name="due_date"></label>
           </div>
           <label>Hướng dẫn <textarea name="instructions" rows="4" placeholder="Yêu cầu cụ thể, bài số mấy, link tài liệu…"></textarea></label>
-          <div><button type="submit" value="save">Giao bài</button>
-            <button type="submit" value="mail" class="ghost">Giao & 📧 gửi mail</button></div>
+          <div><button type="submit">Giao bài</button></div>
         </form>
       </details>` : ''}
     ${groups.map(([st, label]) => {
@@ -48,7 +47,7 @@ export default async function homework(main, params = []) {
     if (!d.due_date) d.due_date = null;
     const [created] = await q(sb.from('homework').insert({ ...d, student_id: sid() }).select('id'));
     toast('Đã giao bài');
-    if (e.submitter?.value === 'mail') await sendHomeworkMail(created.id);
+    await sendHomeworkMail(created.id);
     homework(main);
   };
 

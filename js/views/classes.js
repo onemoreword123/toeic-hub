@@ -278,7 +278,6 @@ function pickerHtml(L, ctx, editing) {
         <label>Tên bài <input name="title" value="${esc(editing?.title || L.homework?.title || `${L.title} — Homework`)}" style="min-width:16rem"></label>
         <label>Hạn nộp <input type="date" name="due_date" value="${esc(editing?.due_date || '')}"></label>
         <button type="submit" value="save">${editing ? 'Lưu thay đổi' : 'Giao bài'}</button>
-        <button type="submit" value="mail" class="ghost">${editing ? 'Lưu & 📧 gửi mail' : 'Giao & 📧 gửi mail'}</button>
         <button type="button" class="ghost" id="pickCancel">Hủy</button>
       </div>
     </form>`;
@@ -314,7 +313,7 @@ function bindHomeworkSection(main, L, id, ctx) {
         if (!answers[exId] && p && Object.keys(p.answers || {}).length) answers[exId] = p.answers;
       });
       const row = { exercises, answers, title: f.title.value.trim() || L.homework?.title || L.title, due_date: f.due_date.value || null };
-      const wantMail = e.submitter?.value === 'mail';
+      const wantMail = !editing; // giao mới → hỏi có gửi mail không
       let hwId = editing?.id;
       if (editing) {
         await q(sb.from('homework').update(row).eq('id', editing.id));

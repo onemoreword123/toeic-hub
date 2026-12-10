@@ -43,19 +43,17 @@ Deno.serve(async (req) => {
       return json({ error: 'Học sinh chưa có email nhận thư — thêm ở trang Học sinh.' }, 400);
     }
 
-    // 3. Soạn và gửi
+    // 3. Soạn và gửi — tiêu đề "TOEIC homework – Lesson 2", nội dung ngắn + link
     const link = `${SITE}#/homework/${h.id}`;
-    const due = h.due_date ? `Hạn nộp: <b>${vnDate(h.due_date)}</b>` : 'Không có hạn nộp cố định.';
+    const name = String(h.title || 'Homework').replace(/\s*[—–-]\s*homework$/i, '').trim();
+    const subject = `TOEIC homework – ${name}`;
     const html = `
       <div style="font-family:Arial,sans-serif;font-size:15px;color:#1b2b20;max-width:520px">
-        <p>Chào ${esc(st?.full_name || 'em')},</p>
-        <p>Cô vừa giao bài tập về nhà mới: <b>${esc(h.title)}</b>.<br>${due}</p>
-        <p style="margin:22px 0"><a href="${link}" style="background:#14532d;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Mở bài tập →</a></p>
-        <p style="color:#5b6b60;font-size:13px">Nếu nút không bấm được, mở link này: <br><a href="${link}">${link}</a></p>
-        <p>Chúc em học tốt!<br>${esc(me.full_name || '')}</p>
+        <p>Have fun practicing!</p>
+        <p style="margin:20px 0"><a href="${link}" style="background:#14532d;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${esc(name)} →</a></p>
+        <p style="color:#5b6b60;font-size:13px"><a href="${link}">${link}</a></p>
       </div>`;
-    const text = `Chào ${st?.full_name || 'em'},\n\nCô vừa giao bài tập về nhà mới: ${h.title}.\n${
-      h.due_date ? `Hạn nộp: ${vnDate(h.due_date)}` : 'Không có hạn nộp cố định.'}\n\nMở bài tập: ${link}\n\nChúc em học tốt!\n${me.full_name || ''}`;
+    const text = `Have fun practicing!\n\n${link}`;
 
     const transport = nodemailer.createTransport({
       host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gUser, pass: gPass.replace(/\s+/g, '') },
@@ -63,7 +61,7 @@ Deno.serve(async (req) => {
     try {
       await transport.sendMail({
         from: `"${(me.full_name || 'TOEIC Hub').replace(/"/g, '')} · TOEIC Hub" <${gUser}>`,
-        to, subject: `📚 Bài tập mới: ${h.title}`, text, html,
+        to, subject, text, html,
       });
     } catch (e) {
       const msg = String((e as Error).message || e);

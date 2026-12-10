@@ -157,7 +157,7 @@ export async function sendHomeworkMail(hwId, { ask = true } = {}) {
   const st = state.students.find((s) => s.id === state.studentId);
   const to = st?.contact_email;
   if (!to) { toast('Học sinh chưa có email nhận thư — thêm ở trang Học sinh.', 'err'); return false; }
-  if (ask && !confirm(`Gửi mail báo bài tập (kèm link) tới ${to}?`)) return false;
+  if (ask && !confirm(`📧 Gửi mail báo bài tập cho học sinh?\n\nTới: ${to}\nNội dung: Have fun practicing! + link bài`)) return false;
   const { data, error } = await sb.functions.invoke('send-homework-mail', { body: { homework_id: hwId } });
   if (error) {
     let msg = error.message;
