@@ -146,10 +146,15 @@ function body(h) {
 // ------------------------------------------------------------------ homework gắn bài học (chấm tự động)
 /** Các bài trong homework: bộ có sẵn, hoặc đúng các bài giáo viên đã chọn (cả bài trên lớp) */
 function hwBlocks(L, h) {
-  if (!h.exercises) return L.homework?.blocks || [];
+  // khối "Câu trả lời mẫu" (afterSubmit) chỉ hiện cho học sinh sau khi nộp bài
+  const visible = (b) => !(b.afterSubmit && h.status === 'assigned' && !isTeacher());
+  const all = (L.homework?.blocks || []).filter(visible);
+  if (!h.exercises) return all;
   const pick = new Set(h.exercises);
   const cls = L.blocks.filter((b) => b.t === 'ex' && pick.has(b.id));
-  const hwx = (L.homework?.blocks || []).filter((b) => b.t === 'ex' && pick.has(b.id));
+  // bài về nhà: giữ bài được chọn + tiêu đề / ảnh / ghi chú đi kèm (b.for = các bài mà khối đó thuộc về)
+  const hwx = all.filter((b) => (b.t === 'ex' ? pick.has(b.id)
+    : b.for ? b.for.some((id) => pick.has(id)) : b.afterSubmit));
   const out = [];
   if (cls.length) {
     out.push({ t: 'h2', text: '📚 Làm tiếp bài trên lớp' });

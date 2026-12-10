@@ -26,6 +26,10 @@ const V1_ACTIONS = [['unpack', '/ʌnˈpæk/'], ['use', '/juːz/'], ['write', '/r
 const V2 = [['cyclist', '/ˈsaɪklɪst/'], ['graduates', '/ˈɡrædʒuəts/'], ['throw', '/θrəʊ/'], ['cap', '/kæp/'],
   ['hikers', '/ˈhaɪkəz/'], ['sweep', '/swiːp/'], ['leaves', '/liːvz/'], ['shake hands', '/ʃeɪk ˈhændz/']];
 const V7 = [['stroller', '/ˈstrəʊlə/'], ['swing', '/swɪŋ/'], ['bridge', '/brɪdʒ/'], ['musicians', '/mjuˈzɪʃnz/']];
+const HW_NEW = [['notes', '/nəʊts/'], ['wall', '/wɔːl/'], ['point at', '/ˈpɔɪnt æt/'], ['hold up', '/həʊld ˈʌp/'],
+  ['restaurant', '/ˈrestrɒnt/'], ['road', '/rəʊd/'], ['hill', '/hɪl/'], ['railway track', '/ˈreɪlweɪ træk/'],
+  ['lie across', '/laɪ əˈkrɒs/'], ['doctor', '/ˈdɒktə/'], ['patient', '/ˈpeɪʃnt/'], ['type', '/taɪp/'],
+  ['glasses', '/ˈɡlɑːsɪz/'], ['meeting', '/ˈmiːtɪŋ/'], ['stand', '/stænd/'], ['next to', '/ˈnekst tə/']];
 const V_HW4 = [['bus stop', '/ˈbʌs stɒp/'], ['wait for', '/ˈweɪt fə/'], ['ATM', '/ˌeɪ tiː ˈem/'], ['take out', '/teɪk ˈaʊt/'],
   ['cash', '/kæʃ/'], ['bed', '/bed/'], ['taxi', '/ˈtæksi/'], ['traffic', '/ˈtræfɪk/']];
 
@@ -165,10 +169,20 @@ export default {
   homework: {
     title: 'Lesson 2 — Homework',
     blocks: [
-      vocab('hv1', [...V1_THINGS, ...V1_ACTIONS, ...V2, ...V7],
-        'HW 1. Viết nghĩa tiếng Việt cho các từ ở Vocabulary 1, Vocabulary 2 và Từ gợi ý của Ex 7. Đọc to mỗi từ 3 lần theo IPA.'),
-      { t: 'ex', id: 'hw2', title: 'HW 2. Complete the sentences with words from the box.',
-        box: ['bench', 'sweeping', 'hikers', 'holding', 'box', 'reading', 'visiting'],
+      // ---------- A. Vocabulary
+      { t: 'h1', text: 'A. Vocabulary', for: ['hv1', 'hv1b', 'hw2', 'hw3'] },
+      { t: 'h2', text: 'HW 1. Viết nghĩa tiếng Việt và đọc to mỗi từ 3 lần theo IPA.', for: ['hv1', 'hv1b'] },
+      vocab('hv1', [...V1_THINGS, ...V1_ACTIONS, ...V2, ...V7], 'a) Ôn 32 từ của buổi học (Vocabulary 1, Vocabulary 2, Từ gợi ý Ex 7)'),
+      vocab('hv1b', HW_NEW, 'b) Từ mới cho bài về nhà'),
+
+      { t: 'photos', items: [1, 2, 3, 4, 5].map((n) => [`V${n}`, P(`v${n}`)]), for: ['hw2', 'hw5'] },
+      { t: 'ex', id: 'hw2', title: 'HW 2. Look at Photos V1–V5. Write the words from the box under the correct photo (2 words for each photo).',
+        box: ['hill', 'notes', 'railway track', 'books', 'tables', 'road', 'wall', 'restaurant', 'tree', 'students'],
+        cols: 2,
+        items: [1, 2, 3, 4, 5].flatMap((n) => ['a', 'b'].map((x) => ({ id: `v${n}${x}`, q: `Photo V${n}: ___`, kind: 'blank' }))) },
+
+      { t: 'ex', id: 'hw3', title: 'HW 3. Complete the sentences with words from the box.',
+        box: ['patient', 'sweeping', 'hikers', 'holding', 'box', 'reading', 'visiting', 'bench'],
         items: blanks([
           '1. The ___ are walking up a mountain.',
           '2. A man is ___ a newspaper on the bus.',
@@ -177,18 +191,71 @@ export default {
           '5. The children are ___ a museum.',
           '6. A woman is ___ a cup of coffee.',
           '7. The boy is ___ leaves in the garden.',
+          '8. The doctor is talking to a ___.',
         ]) },
-      { t: 'ex', id: 'hw3', title: 'HW 3. Write the -ing form.', cols: 3,
-        items: blanks(['play', 'write', 'sit', 'cook', 'ride', 'use', 'throw', 'hold', 'swim', 'read', 'sweep', 'shake']
+
+      // ---------- B. Grammar
+      { t: 'h1', text: 'B. Grammar', for: ['hw4', 'hw5', 'hw6'] },
+      { t: 'html', for: ['hw4', 'hw5', 'hw6'], html: '<p class="rule">Nhắc lại: <b>S + is/are + V-ing + O.</b> Số ít → <b>is</b>, số nhiều → <b>are</b>. Bỏ e câm (write → writing), gấp đôi phụ âm (sit → sitting).</p>' },
+      { t: 'ex', id: 'hw4', title: 'HW 4. Write the -ing form.', cols: 4,
+        intro: 'Chú ý: lie → lying (đổi ie thành y rồi thêm -ing).',
+        items: blanks(['play', 'write', 'sit', 'cook', 'ride', 'use', 'throw', 'hold', 'swim', 'read', 'sweep', 'shake', 'type', 'stand', 'lie', 'run']
           .map((w, i) => `${i + 1}. ${w} → ___`)) },
-      { t: 'h2', text: 'HW 4. New pictures. Learn the new words first. Then write ONE sentence for each picture with both words.' },
-      vocab('hv4', V_HW4),
-      { t: 'ex', id: 'hw4', title: 'HW 4. Write ONE sentence for each picture with both words.',
+      { t: 'ex', id: 'hw5', title: 'HW 5. Look at Photos V1–V5 again. Write is / are + the -ing form.',
+        items: blanks([
+          '1. Photo V1: A woman ___ (point) at some notes on the wall.',
+          '2. Photo V1: Two people ___ (sit) on chairs.',
+          '3. Photo V2: The students ___ (hold) up their books.',
+          '4. Photo V3: Many people ___ (eat) in a restaurant.',
+          '5. Photo V4: A cyclist ___ (ride) along a road.',
+          '6. Photo V5: A big tree ___ (lie) across the railway track.',
+        ]) },
+      { t: 'ex', id: 'hw6', title: 'HW 6. Put the words in the correct order.',
+        items: sentences([
+          '1. the wall / is / a man / painting',
+          '2. are / the hikers / a hill / walking up',
+          '3. a menu / reading / is / a customer',
+          '4. their bags / are / the passengers / carrying',
+          '5. is / a waiter / food / serving',
+          '6. at the board / is / pointing / the teacher',
+        ]) },
+
+      // ---------- C. Writing
+      { t: 'h1', text: 'C. Writing', for: ['hv7', 'hw7', 'hw8'] },
+      { t: 'h2', text: 'HW 7. Learn the new words first. Then write ONE sentence for each picture with both words.', for: ['hv7', 'hw7'] },
+      vocab('hv7', V_HW4),
+      { t: 'ex', id: 'hw7', title: 'HW 7. Write ONE sentence for each picture with both words.',
         clozeKind: 'free',
         cloze: `<div class="wpics">${[['o', 'wait / bus'], ['p', 'take out / cash'], ['q', 'family / bed'], ['r', 'taxis / street']]
-          .map(([ph, w]) => pic(ph, ph.toUpperCase(), '', w, [ph])).join('')}</div>
-          <p class="muted"><i>Tự kiểm tra mỗi câu bằng 4 điểm ở Bước 4 trước khi nộp.</i></p>` },
-      { t: 'html', html: '<p class="muted small">Tài liệu thêm: Collins, Writing Q1–5, pp. 96–101 (sentence basics, capitalization and punctuation).</p>' },
+          .map(([ph, w]) => pic(ph, ph.toUpperCase(), '', w, [ph])).join('')}</div>` },
+      { t: 'ex', id: 'hw8', title: 'HW 8. Mini test. Write ONE sentence for each picture. Use both words. Time: 8 minutes. Không xem từ điển.',
+        clozeKind: 'free', timer: 480,
+        cloze: `<div class="wpics">${[['1', 'doctor / paper'], ['2', 'woman / laptop'], ['3', 'woman / glasses'], ['4', 'meeting / table'], ['5', 'man / bicycle']]
+          .map(([n, w]) => pic(`h${n}`, n, n, w, [n])).join('')}</div>` },
+
+      // ---------- Câu trả lời mẫu (chỉ hiện sau khi nộp bài)
+      { t: 'html', afterSubmit: true, html: `
+        <h2>Câu trả lời mẫu</h2>
+        <p class="muted"><i>Bài viết (HW 7, HW 8) có nhiều câu đúng. Câu của em không cần giống hệt câu mẫu: chỉ cần đủ 2 từ, đúng ngữ pháp và đúng tranh.</i></p>
+        <table class="lt"><tr><th>Tranh · Từ</th><th>Câu đúng (chọn 1 cách)</th></tr>
+          <tr><td><b>O</b> · wait / bus</td><td>Some people are waiting for the bus.<br>Three women are waiting for the bus at a bus stop.<br>A woman with an umbrella is waiting for the bus.<br>People are waiting for a bus in the rain.</td></tr>
+          <tr><td><b>P</b> · take out / cash</td><td>A man is taking out cash from an ATM.<br>Someone is taking out some cash at an ATM.<br>A person is taking out cash from a machine.</td></tr>
+          <tr><td><b>Q</b> · family / bed</td><td>The family is sitting on a bed.<br>A family is relaxing on a bed.<br>The family is playing together on the bed.</td></tr>
+          <tr><td><b>R</b> · taxis / street</td><td>Many taxis are driving on the street.<br>Some taxis are waiting at a traffic light on the street.<br>There are many taxis on a busy street.</td></tr></table>
+        <p class="muted small"><i>Câu "There are many taxis..." cũng đúng: There is / There are + danh từ dùng để nói "có cái gì ở đâu". Mẫu này sẽ học kỹ ở các buổi sau.</i></p>
+        <table class="lt"><tr><th>Tranh · Từ</th><th>Câu đúng (chọn 1 cách)</th></tr>
+          <tr><td><b>1</b> · doctor / paper</td><td>The doctor is handing a paper to a patient.<br>A doctor is giving a piece of paper to a patient.<br>A patient is taking a paper from the doctor.</td></tr>
+          <tr><td><b>2</b> · woman / laptop</td><td>A woman is using a laptop.<br>A woman is typing on her laptop.<br>A woman is working on a laptop at her desk.</td></tr>
+          <tr><td><b>3</b> · woman / glasses</td><td>A woman is holding her glasses.<br>A smiling woman is holding a pair of glasses.<br>The woman is laughing and holding her glasses.</td></tr>
+          <tr><td><b>4</b> · meeting / table</td><td>Some people are having a meeting at a table.<br>A group of people are sitting at a table in a meeting.<br>A woman is standing at the table during a meeting.</td></tr>
+          <tr><td><b>5</b> · man / bicycle</td><td>A man is standing next to a bicycle.<br>A young man is standing near a bicycle on the street.<br>A man is waiting on the street next to a bicycle.</td></tr></table>
+        <p><b>Câu sai thường gặp (đừng viết như thế này):</b></p>
+        <table class="lt"><tr><th>Câu sai</th><th>Vì sao sai?</th></tr>
+          <tr><td class="bad-ex">A man standing next to a bicycle.</td><td>Thiếu <b>is</b></td></tr>
+          <tr><td class="bad-ex">The woman is use a laptop.</td><td>Sau is/are phải là <b>V-ing</b>: is using</td></tr>
+          <tr><td class="bad-ex">Some people is having a meeting.</td><td>Chủ ngữ số nhiều → <b>are</b></td></tr>
+          <tr><td class="bad-ex">The doctor is talking to a patient.</td><td>Thiếu từ <b>paper</b> → chỉ được 1 điểm</td></tr>
+          <tr><td class="bad-ex">a woman is holding her glasses</td><td>Thiếu viết hoa và dấu chấm</td></tr></table>` },
     ],
   },
 };
