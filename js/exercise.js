@@ -31,6 +31,8 @@ const sayBtn = (text, label = '🔊') =>
 
 export const isGraded = (ex) => !ex.ungraded && (ex.cloze ? GRADED.has(ex.clozeKind || 'blank') : (ex.items || []).some((i) => GRADED.has(i.kind)));
 export const exercisesOf = (blocks) => blocks.filter((b) => b.t === 'ex');
+/** Bài ghi nghĩa từ vựng: có nút Kiểm tra (tự kiểm tra, không tính điểm homework) */
+export const isSelfCheck = (ex) => ex.kind === 'vocab';
 
 /** Tổng số ô được chấm của một bài tập */
 export function gradedCount(ex) {
@@ -140,12 +142,13 @@ function exercise(ex, o) {
     : `<div class="items${ex.cols ? ` cols cols-${ex.cols}` : ''}">${ex.items.map((it) => item(ex, it)).join('')}</div>`;
   const box = ex.box ? `<div class="wordbox">${ex.box.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : '';
   const acts = [];
-  if (o.mode === 'class' && isGraded(ex)) {
+  if (o.mode === 'class' && (isGraded(ex) || isSelfCheck(ex))) {
     acts.push('<button type="button" class="small" data-act="check">✓ Kiểm tra</button>',
       '<button type="button" class="small ghost" data-act="reset">↺ Làm lại</button>',
       '<span class="score"></span>');
   }
-  if (o.mode === 'hw' && isGraded(ex)) acts.push('<span class="score"></span>');
+  if (o.mode === 'hw' && isSelfCheck(ex)) acts.push('<button type="button" class="small" data-act="check">✓ Kiểm tra nghĩa</button>');
+  if (o.mode === 'hw' && (isGraded(ex) || isSelfCheck(ex))) acts.push('<span class="score"></span>');
   if (ex.timer) acts.push(`<button type="button" class="small ghost timer" data-sec="${ex.timer}">⏱ Bấm giờ ${fmtSec(ex.timer)}</button>`);
   if (ex.model) acts.push(sayBtn(ex.model, '🔊 Nghe mẫu').replace('say-btn', 'say-btn small ghost model'));
   if (ex.speak) {

@@ -275,6 +275,19 @@ async function run(main, id) {
       clearTimeout(timer);
       timer = setTimeout(save, 1000);
     },
+    // ✓ Kiểm tra nghĩa từ vựng (chỉ tự kiểm tra, không tính vào điểm nộp bài)
+    async oncheck(ex, btn) {
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('check_exercise', { p_lesson: h.lesson_id, p_exercise: ex, p_answers: readAnswers(exEl(ex)) });
+        if (error) return toast(error.message, 'err');
+        if (!data || !Object.keys(data).length) return toast('Bài này chưa có đáp án.', 'err');
+        const r = applyResults(exEl(ex), data);
+        toast(r.ok === r.total ? 'Đúng hết! 🌟' : `Đúng ${r.ok}/${r.total} — ô đỏ có gợi ý nghĩa bên cạnh`);
+      } finally {
+        btn.disabled = false;
+      }
+    },
     onspeak(ex) {
       const spec = exs.find((e) => e.id === ex).speak;
       save();

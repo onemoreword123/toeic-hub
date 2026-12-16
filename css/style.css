@@ -430,3 +430,6 @@ table.students td { vertical-align: middle; }
 .selfcheck td:not(:first-child) { text-align: center; }
 .pairs { line-height: 2; padding-left: 1.4rem; font-size: 1.05rem; }
 .pairs li { margin-bottom: .3rem; }
+/* Lesson 3 — bảng chia câu thành phần */
+.parts td { vertical-align: middle; }
+.parts input.blank { width: 100%; min-width: 6rem; box-sizing: border-box; }
