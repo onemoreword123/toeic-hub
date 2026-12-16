@@ -433,3 +433,12 @@ table.students td { vertical-align: middle; }
 /* Lesson 3 — bảng chia câu thành phần */
 .parts td { vertical-align: middle; }
 .parts input.blank { width: 100%; min-width: 6rem; box-sizing: border-box; }
+/* Lesson 4 — bảng giới từ có hình, lưới tranh điền giới từ */
+.preps .prep-img { width: 84px; height: auto; display: block; border-radius: 6px; }
+.preps td { vertical-align: middle; }
+.preps input { width: 100%; min-width: 7rem; box-sizing: border-box; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
+.pgrid figure { margin: 0; padding: .4rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: center; }
+.pgrid img { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
+.pgrid figcaption { display: flex; gap: .4rem; align-items: center; justify-content: center; margin-top: .3rem; }
+.pgrid figcaption input { width: 100%; min-width: 0; }
