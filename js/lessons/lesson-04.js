@@ -15,6 +15,9 @@ const pic = (photo, label, n, words, id) => `
   <div class="wpic"><figure><img src="${P(photo)}" alt="Photo ${label}" loading="lazy">
     <figcaption>PHOTO ${label}</figcaption></figure>
     <div><p class="wpic-q">${n ? `<b>${n}.</b> ` : ''}<span class="kw">${words}</span></p>[[${id}]]</div></div>`;
+// Ảnh A–D đặt cạnh câu hỏi Ex 3, Ex 4 (khỏi phải cuộn lên tìm ảnh)
+const SIDE_AD = () => `<div class="photos side-photos">${[['sa', 'A'], ['sb', 'B'], ['sc1', 'C1'], ['sc2', 'C2'], ['sd1', 'D1'], ['sd2', 'D2']].map(([x, cap]) =>
+  `<figure><img src="${P(x)}" alt="Photo ${cap}" loading="lazy"><figcaption>PHOTO ${cap}</figcaption></figure>`).join('')}</div><p class="muted small">Bấm ảnh để phóng to</p>`;
 const photoBox = (list) => `<div class="photos">${list.map(([x, cap]) =>
   `<figure><img src="${P(x)}" alt="Photo ${cap}" loading="lazy"><figcaption>PHOTO ${cap}</figcaption></figure>`).join('')}</div>`;
 
@@ -104,6 +107,7 @@ export default {
     vocab('ve', VE),
 
     { t: 'ex', id: 'ex3', title: 'Exercise 3. Look at Photos A–D. Complete the sentences with words from the box.',
+      side: SIDE_AD(),
       box: ['groceries', 'picnic', 'mailboxes', 'pan', 'document', 'path', 'vendor', 'baker'],
       items: blanks([
         '1. Photo A: Two coworkers are looking at a ___.',
@@ -117,6 +121,7 @@ export default {
       ]) },
     { t: 'ex', id: 'ex4', title: 'Exercise 4. Look at Photos A–D again. True or False? Choose T or F. Sửa câu sai cho đúng.',
       intro: 'Câu nào F thì nói (hoặc ghi vào 📝 Ghi chú) câu đúng.',
+      side: SIDE_AD(),
       items: [
         '1. Photo A: The two coworkers are standing next to some mailboxes.',
         '2. Photo A: The man is sitting behind a desk.',

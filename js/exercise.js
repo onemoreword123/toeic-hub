@@ -158,7 +158,7 @@ function exercise(ex, o) {
   return `<section class="ex${vocab ? ' vocab-ex' : ''}" data-ex="${esc(ex.id)}" id="ex-${esc(ex.id)}">
     ${vocab ? `<div class="muted small">${esc(ex.title)}</div>` : `<h4 class="ex-title">${esc(ex.title)}</h4>`}
     ${ex.intro ? `<p class="ex-intro">${esc(ex.intro)}</p>` : ''}
-    ${ex.photos ? photos(ex.photos, true) : ''}${box}${body}
+    ${ex.photos ? photos(ex.photos, true) : ''}${ex.side ? `<div class="ex-split"><aside class="ex-side">${ex.side}</aside><div class="ex-main">${box}${body}</div></div>` : box + body}
     ${ex.reveal ? `<details class="reveal"><summary>${esc(ex.revealLabel || '👀 Xem đáp án phần khoanh')}</summary><div>${ex.reveal}</div></details>` : ''}
     ${acts.length ? `<div class="ex-actions">${acts.join('')}</div>` : ''}
   </section>`;

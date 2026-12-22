@@ -442,3 +442,19 @@ table.students td { vertical-align: middle; }
 .pgrid img { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
 .pgrid figcaption { display: flex; gap: .4rem; align-items: center; justify-content: center; margin-top: .3rem; }
 .pgrid figcaption input { width: 100%; min-width: 0; }
+
+/* Bài có ảnh đặt cạnh câu hỏi (ex.side) */
+.ex-split { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; gap: 16px; align-items: start; }
+.ex-side { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.ex-side .side-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.ex-side .side-photos figure { margin: 0; }
+.ex-side .side-photos figcaption { font-size: .75rem; text-align: center; font-weight: 600; }
+.ex-main { min-width: 0; }
+@media (max-width: 760px) {
+  .ex-split { grid-template-columns: minmax(0, 1fr); }
+  .ex-side { min-width: 0; }
+  .ex-side { top: 0; z-index: 5; background: var(--card, #fff); padding: 4px 0; max-height: none; overflow: visible; }
+  .ex-side .side-photos { display: flex; overflow-x: auto; gap: 6px; }
+  .ex-side .side-photos figure { flex: 0 0 104px; }
+  .ex-side .muted { display: none; }
+}
