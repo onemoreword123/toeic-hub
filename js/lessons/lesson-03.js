@@ -267,11 +267,7 @@ export default {
       { t: 'ex', id: 'hw4', title: 'HW 4. Write how to say these. Then read them aloud.', cols: 2,
         intro: 'Viết bằng chữ, ví dụ: 9:30 → nine thirty.',
         items: blanks(['11:30', '$8.50', '25%', 'June 2', '7 p.m.', 'Room 112', 'Oak St.', '$40'].map((w, i) => `${i + 1}. ${w} → ___`)) },
-      { t: 'html', for: ['hw5'], html: `<h3>HW 5. Đọc nhại với audio Collins</h3>
-        <p>Sách trang 9–15, file "Question 01-02 Track 17" đến "Track 39". Chọn 3 track. Nghe 1 câu → dừng → nhại lại y hệt. Làm 2 lượt cho mỗi track.</p>` },
-      { t: 'ex', id: 'hw5', title: 'HW 5. Ghi lại 3 track em đã luyện.', ungraded: true, clozeKind: 'note',
-        cloze: '<p>Track: [[1]] · [[2]] · [[3]]</p>' },
-      { t: 'h2', text: 'HW 6. For each text: mark / between the parts of each sentence and the words to stress, then record (45 seconds).', for: ['hw6a', 'hw6b'] },
+      { t: 'h2', text: 'HW 5. For each text: mark / between the parts of each sentence and the words to stress, then record (45 seconds).', for: ['hw6a', 'hw6b'] },
       { t: 'ex', id: 'hw6a', title: 'Text A',
         items: [{ id: 'text', kind: 'mark', mode: 'both', q: TEXT_A }],
         model: TEXT_A,
@@ -280,7 +276,7 @@ export default {
         items: [{ id: 'text', kind: 'mark', mode: 'both', q: TEXT_B }],
         model: TEXT_B,
         speak: { task_type: 'read_aloud', label: '🎙 Ghi âm Text B', prompt: TEXT_B } },
-      { t: 'ex', id: 'hw7', title: 'HW 7. Nghe lại bản thu và tự kiểm tra (chọn Có hoặc Chưa).', ungraded: true,
+      { t: 'ex', id: 'hw7', title: 'HW 6. Nghe lại bản thu và tự kiểm tra (chọn Có hoặc Chưa).', ungraded: true,
         options: ['Có', 'Chưa'], clozeKind: 'select',
         cloze: `<table class="lt selfcheck"><tr><th></th><th>Text A · Ngày 2</th><th>Text A · Ngày 3</th><th>Text B · Ngày 2</th><th>Text B · Ngày 3</th></tr>${[
           'Tôi xuống giọng ở cuối mỗi câu', 'Tôi ngắt giữa các phần câu, không ngắt bên trong một phần', 'Tôi đọc đúng số, giờ, giá',
