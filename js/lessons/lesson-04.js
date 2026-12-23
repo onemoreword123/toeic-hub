@@ -10,7 +10,7 @@ const vocab = (id, words, title = VTITLE) => ({
   items: words.map(([w, ipa], i) => ({ id: String(i + 1), q: `${w}  ${ipa}`, word: w.replace(/\s*\(.*\)$/, ''), kind: 'note' })),
 });
 
-// Ô viết câu kèm tranh (Ex 9, Ex 10, HW 6)
+// Ô viết câu kèm tranh (Ex 6, Ex 7, HW 8)
 const pic = (photo, label, n, words, id) => `
   <div class="wpic"><figure><img src="${P(photo)}" alt="Photo ${label}" loading="lazy">
     <figcaption>PHOTO ${label}</figcaption></figure>
@@ -27,16 +27,15 @@ const PREPS = [['pa', 'in', '/ɪn/', 'The ball is <b>in</b> the box.'], ['pb', '
   ['pe', 'next to', '/ˈnekst tə/', 'The ball is <b>next to</b> the box.'], ['pf', 'behind', '/bɪˈhaɪnd/', 'The ball is <b>behind</b> the box.'],
   ['pg', 'in front of', '/ɪn ˈfrʌnt əv/', 'The ball is <b>in front of</b> the box.'], ['ph', 'between', '/bɪˈtwiːn/', 'The ball is <b>between</b> the boxes.'],
   ['pi', 'across from', '/əˈkrɒs frəm/', 'The bank is <b>across from</b> the café.'], ['pj', 'at', '/æt/', 'A man is standing <b>at</b> the bus stop.']];
-const VA = [['coworker', '/ˈkəʊwɜːkə/'], ['document', '/ˈdɒkjumənt/'], ['folder', '/ˈfəʊldə/'],
-  ['mailbox', '/ˈmeɪlbɒks/'], ['sort (mail)', '/sɔːt/'], ['cabinet', '/ˈkæbɪnət/']];
-const VB = [['vendor', '/ˈvendə/'], ['groceries', '/ˈɡrəʊsəriz/'], ['scale', '/skeɪl/'],
-  ['pay for', '/ˈpeɪ fə/'], ['fruit stand', '/ˈfruːt stænd/'], ['change (n.)', '/tʃeɪndʒ/']];
-const VC = [['apron', '/ˈeɪprən/'], ['pan', '/pæn/'], ['stove', '/stəʊv/'], ['pour', '/pɔː/'], ['baker', '/ˈbeɪkə/'], ['tray', '/treɪ/']];
-const VD = [['picnic', '/ˈpɪknɪk/'], ['grass', '/ɡrɑːs/'], ['path', '/pɑːθ/'],
-  ['side by side', '/ˌsaɪd baɪ ˈsaɪd/'], ['office building', '/ˈɒfɪs ˌbɪldɪŋ/'], ['river', '/ˈrɪvə/']];
-const VE = [['shelf (shelves)', '/ʃelf/ /ʃelvz/'], ['counter', '/ˈkaʊntə/'], ['wall', '/wɔːl/'], ['picture frame', '/ˈpɪktʃə freɪm/'],
-  ['vase', '/vɑːz/'], ['closet', '/ˈklɒzɪt/'], ['clothes', '/kləʊðz/'], ['hang', '/hæŋ/'], ['shopping cart', '/ˈʃɒpɪŋ kɑːt/'],
-  ['chef', '/ʃef/'], ['window', '/ˈwɪndəʊ/'], ['armchair', '/ˈɑːmtʃeə/'], ['whiteboard', '/ˈwaɪtbɔːd/'], ['desk', '/desk/']];
+const VA = [['coworker', '/ˈkəʊwɜːkə/'], ['mailbox', '/ˈmeɪlbɒks/'], ['document', '/ˈdɒkjumənt/'], ['folder', '/ˈfəʊldə/']];
+const VB = [['vendor', '/ˈvendə/'], ['scale', '/skeɪl/'], ['groceries', '/ˈɡrəʊsəriz/'], ['pay for', '/ˈpeɪ fə/']];
+const VC = [['apron', '/ˈeɪprən/'], ['stove', '/stəʊv/'], ['pan', '/pæn/'], ['baker', '/ˈbeɪkə/']];
+const VD = [['picnic', '/ˈpɪknɪk/'], ['path', '/pɑːθ/'], ['grass', '/ɡrɑːs/'], ['side by side', '/ˌsaɪd baɪ ˈsaɪd/']];
+// Từ gợi ý trước Ex 5, Ex 6, Ex 7
+const G5 = [['picture frame', '/ˈpɪktʃə freɪm/'], ['bottle', '/ˈbɒtl/'], ['wall', '/wɔːl/'], ['laptop', '/ˈlæptɒp/']];
+const G6 = [['armchair', '/ˈɑːmtʃeə/'], ['chart', '/tʃɑːt/'], ['whiteboard', '/ˈwaɪtbɔːd/'], ['desk', '/desk/']];
+const G7 = [['bench', '/bentʃ/'], ['closet', '/ˈklɒzɪt/'], ['shelves', '/ʃelvz/'], ['clothes', '/kləʊðz/'],
+  ['chef', '/ʃef/'], ['hang', '/hæŋ/'], ['umbrella', '/ʌmˈbrelə/'], ['plate', '/pleɪt/']];
 const VU = [['furniture', '/ˈfɜːnɪtʃə/'], ['equipment', '/ɪˈkwɪpmənt/'], ['information', '/ˌɪnfəˈmeɪʃn/'], ['luggage', '/ˈlʌɡɪdʒ/'],
   ['traffic', '/ˈtræfɪk/'], ['food', '/fuːd/'], ['water', '/ˈwɔːtə/'], ['money', '/ˈmʌni/']];
 const VH6 = [['ball', '/bɔːl/'], ['kick', '/kɪk/'], ['plate', '/pleɪt/'], ['truck', '/trʌk/'],
@@ -49,7 +48,7 @@ export default {
   subtitle: 'Write a sentence based on a picture (Q1–5) · Giới từ chỉ vị trí · Danh từ số nhiều · There is / There are',
   blocks: [
     { t: 'html', html: `<p class="muted">Bấm vào chữ có gạch chấm hoặc nút 🔊 để nghe phát âm. Bấm vào ảnh để phóng to.</p>
-      <p><b>Hôm nay học theo thứ tự:</b> (1) giới từ chỉ vị trí → (2) từ vựng TOEIC theo khung cảnh → (3) danh từ: số ít, số nhiều, không đếm được → (4) 3 khung câu tả vị trí → (5) cách làm Q1–5 → (6) làm đề. Mỗi bước có bài luyện riêng, bước sau dùng kiến thức của bước trước.</p>` },
+      <p><b>Hôm nay học theo thứ tự:</b> (1) giới từ chỉ vị trí → (2) từ vựng TOEIC theo khung cảnh → (3) danh từ: số ít, số nhiều, không đếm được → (4) 3 khung câu tả vị trí → (5) cách làm Q1–5 → (6) làm đề. Trên lớp có 7 bài tập, mỗi bài luyện đúng phần vừa học. Các bài luyện thêm nằm ở bài về nhà. Mỗi bước có bài luyện riêng, bước sau dùng kiến thức của bước trước.</p>` },
 
     // ---------------------------------------------------------------- 0
     { t: 'h1', text: '0. Câu mẫu' },
@@ -75,18 +74,6 @@ export default {
       intro: 'Con mèo ở đâu so với đồ vật trong tranh (ghế, giỏ, sofa)? Tranh 5: khách sạn ở đâu so với cửa hàng? Tranh 7: người phụ nữ ở đâu? Tranh 9: cái đèn ở đâu so với cái bàn?',
       cloze: `<div class="pgrid">${Array.from({ length: 10 }, (_, i) =>
         `<figure><img src="${P(`q${i + 1}`)}" alt="Picture ${i + 1}" loading="lazy"><figcaption><b>${i + 1}</b> [[${i + 1}]]</figcaption></figure>`).join('')}</div>` },
-    { t: 'ex', id: 'ex2', title: 'Exercise 2. Complete the sentences with prepositions from the box.',
-      box: ['above', 'between', 'in', 'under', 'at', 'next to', 'on', 'behind'],
-      items: blanks([
-        '1. The cat is sleeping ___ the bed. Only its tail is outside.',
-        '2. Put your phone ___ the table, please.',
-        '3. The clock is ___ the door. It is high on the wall.',
-        '4. The milk is ___ the fridge.',
-        '5. The bank is ___ the post office and the café.',
-        '6. A woman is sitting ___ her desk.',
-        "7. The car is parked ___ the house, so you can't see it from the street.",
-        '8. My office is ___ the meeting room. They share a wall.',
-      ]) },
 
     // ---------------------------------------------------------------- 2
     { t: 'h1', text: '2. Từ vựng TOEIC theo khung cảnh' },
@@ -103,10 +90,8 @@ export default {
     { t: 'h2', text: 'D. Ngoài trời' },
     { t: 'html', html: photoBox([['sd1', 'D1'], ['sd2', 'D2']]) },
     vocab('vd', VD),
-    { t: 'h2', text: 'E. Đồ vật trong phòng (dùng cho bài luyện và đề)' },
-    vocab('ve', VE),
 
-    { t: 'ex', id: 'ex3', title: 'Exercise 3. Look at Photos A–D. Complete the sentences with words from the box.',
+    { t: 'ex', id: 'ex2', title: 'Exercise 2. Look at Photos A–D. Complete the sentences with words from the box.',
       side: SIDE_AD(),
       box: ['groceries', 'picnic', 'mailboxes', 'pan', 'document', 'path', 'vendor', 'baker'],
       items: blanks([
@@ -119,19 +104,6 @@ export default {
         '7. Photo D1: Some young people are having a ___ on the grass.',
         '8. Photo D2: Two people are walking along a ___.',
       ]) },
-    { t: 'ex', id: 'ex4', title: 'Exercise 4. Look at Photos A–D again. True or False? Choose T or F. Sửa câu sai cho đúng.',
-      intro: 'Câu nào F thì nói (hoặc ghi vào 📝 Ghi chú) câu đúng.',
-      side: SIDE_AD(),
-      items: [
-        '1. Photo A: The two coworkers are standing next to some mailboxes.',
-        '2. Photo A: The man is sitting behind a desk.',
-        '3. Photo B: The fruit is in front of the vendor.',
-        '4. Photo B: The customer is behind the counter.',
-        '5. Photo C1: The chef is standing in front of a stove.',
-        '6. Photo C2: The baker is standing behind a counter.',
-        '7. Photo D1: The young people are sitting on the grass.',
-        '8. Photo D2: The two people are walking between two cars.',
-      ].map((q, i) => ({ id: String(i + 1), q, kind: 'select', options: ['T', 'F'] })) },
 
     // ---------------------------------------------------------------- 3
     { t: 'h1', text: '3. Danh từ: số ít, số nhiều, không đếm được' },
@@ -154,18 +126,9 @@ export default {
         <tr><td class="bad-ex">many luggages</td><td>a lot of luggage · three suitcases</td></tr>
         <tr><td class="bad-ex">The equipment are new.</td><td>The equipment <b>is</b> new.</td></tr></table>
       <p class="muted"><i>Mẹo: muốn đếm thì dùng danh từ đếm được khác: furniture → chairs, tables; luggage → suitcases, bags.</i></p>` },
-    { t: 'ex', id: 'ex5', title: 'Exercise 5. Write the plural form.', cols: 4,
+    { t: 'ex', id: 'ex3', title: 'Exercise 3. Write the plural form.', cols: 4,
       items: blanks(['chair', 'box', 'glass', 'bench', 'shelf', 'leaf', 'key', 'library', 'person', 'woman', 'child', 'knife']
         .map((w, i) => `${i + 1}. ${w} → ___`)) },
-    { t: 'ex', id: 'ex6', title: 'Exercise 6. Choose the correct answer.',
-      items: [
-        ['1. There is some ___ in the room.', ['furniture', 'furnitures']],
-        ['2. She is carrying two ___.', ['luggages', 'suitcases']],
-        ['3. There is a lot of ___ on the street.', ['traffic', 'traffics']],
-        ['4. The man is reading some ___ on a screen.', ['informations', 'information']],
-        ['5. The new equipment ___ in the lab.', ['is', 'are']],
-        ['6. Two ___ are talking at the counter.', ['woman', 'women']],
-      ].map(([q, options], i) => ({ id: String(i + 1), q, kind: 'select', options })) },
 
     // ---------------------------------------------------------------- 4
     { t: 'h1', text: '4. Ba khung câu tả vị trí' },
@@ -182,7 +145,7 @@ export default {
         <tr><td><b>There is</b></td><td>danh từ không đếm được</td><td>There is <b>some furniture</b> in the room.</td></tr>
         <tr><td><b>There are</b></td><td>danh từ số nhiều</td><td>There are <b>some chairs</b> next to the table.</td></tr></table>
       <p class="muted"><i>Nhìn danh từ đứng ngay sau there is/are để chọn: số ít hoặc không đếm được → is; số nhiều → are.</i></p>` },
-    { t: 'ex', id: 'ex7', title: 'Exercise 7. Write is or are.',
+    { t: 'ex', id: 'ex4', title: 'Exercise 4. Write is or are.',
       items: blanks([
         '1. There ___ a vase on the table.',
         '2. There ___ some bottles next to the glasses.',
@@ -191,17 +154,18 @@ export default {
         '5. There ___ three people behind the desk.',
         '6. The equipment ___ in the closet.',
       ]) },
-    { t: 'ex', id: 'ex8', title: 'Exercise 8. Look at the photo. Write sentences with the words given. Use the frame in brackets.',
+    { t: 'html', html: '<p><b>Từ gợi ý:</b></p>' },
+    vocab('g5', G5),
+    { t: 'ex', id: 'ex5', title: 'Exercise 5. Look at the photo. Write sentences with the words given. Use the frame in brackets.',
       photos: [['M', P('m')]],
       items: [
         '1. (Khung 2) there / two picture frames / on',
         '2. (Khung 2) there / many chairs / next to',
         '3. (Khung 3) some bottles / on',
         '4. (Khung 3) the picture frames / above',
-        '5. (Khung 2) there / a phone / in the middle of',
+        '5. (Khung 2) there / a laptop / on',
       ].map((q, i) => ({ id: String(i + 1), q, kind: 'free' })),
-      reveal: `<p class="muted"><i>in the middle of /ɪn ðə ˈmɪdl əv/ = ở chính giữa.</i></p>
-        <b>Gợi ý:</b> 1. There are two picture frames on the wall. · 2. There are many chairs next to the table. · 3. Some bottles are on the table. · 4. The picture frames are above the chairs. · 5. There is a phone in the middle of the table.`,
+      reveal: `<b>Gợi ý:</b> 1. There are two picture frames on the wall. · 2. There are many chairs next to the table. · 3. Some bottles are on the table. · 4. The picture frames are above the chairs. · 5. There is a laptop on the table.`,
       revealLabel: '💡 Xem câu gợi ý' },
 
     // ---------------------------------------------------------------- 5
@@ -216,16 +180,20 @@ export default {
         <tr><td><b>man / on</b> (ông lão ngồi trên ghế)</td><td>a man</td><td>a bench</td><td>A man is sitting <b>on a bench</b>. (Khung 1)</td></tr>
         <tr><td><b>glasses / table</b></td><td>glasses (số nhiều)</td><td>the table</td><td>There are some glasses <b>on the table</b>. (Khung 2)</td></tr></table>
       <p class="rule">Lỗi rất hay gặp: quên vật mốc. "A man is sitting on." là câu sai, phải nói ngồi trên cái gì.</p>` },
-    { t: 'ex', id: 'ex9', title: 'Exercise 9. Write ONE sentence for each picture. Use both words. Follow the 4 steps.',
+    { t: 'html', html: '<p><b>Từ gợi ý:</b></p>' },
+    vocab('g6', G6),
+    { t: 'ex', id: 'ex6', title: 'Exercise 6. Write ONE sentence for each picture. Use both words. Follow the 4 steps.',
       clozeKind: 'free',
       cloze: `<div class="wpics">${[['x1', 'man / in'], ['x2', 'woman / next to'], ['x3', 'man / at']]
         .map(([ph, w]) => pic(ph, ph.toUpperCase(), '', w, ph)).join('')}</div>`,
-      reveal: '<b>Gợi ý:</b> X1: A man is sitting in an armchair. / A man is reading a newspaper in a chair. · X2: A woman is standing next to a whiteboard. / A woman is standing next to a chart. · X3: A man is sitting at a desk. / A man is talking on the phone at his desk.',
+      reveal: '<b>Gợi ý:</b> X1: A man is sitting in a chair. / A man in a suit is reading a newspaper. · X2: A woman is standing next to a whiteboard. / A woman is standing next to a chart. · X3: A man is sitting at a desk. / A man is talking on the phone at his desk.',
       revealLabel: '💡 Xem câu gợi ý' },
 
     // ---------------------------------------------------------------- 6
     { t: 'h1', text: '6. TOEIC Q1–5: Write a sentence based on a picture' },
-    { t: 'ex', id: 'ex10', title: 'Exercise 10. Write ONE sentence for each picture. Use both words. Time: 8 minutes.',
+    { t: 'html', html: '<p><b>Từ gợi ý</b> — đọc nhanh trước khi bấm giờ:</p>' },
+    vocab('g7', G7),
+    { t: 'ex', id: 'ex7', title: 'Exercise 7. Write ONE sentence for each picture. Use both words. Time: 8 minutes.',
       clozeKind: 'free', timer: 480,
       cloze: `<div class="wpics">${[['1', 'man / on'], ['2', 'woman / next to'], ['3', 'chef / in front of'], ['4', 'woman / under'], ['5', 'clothes / in']]
         .map(([n, w]) => pic(`t${n}`, n, n, w, n)).join('')}</div>` },
@@ -236,27 +204,52 @@ export default {
     title: 'Lesson 4 — Homework',
     blocks: [
       { t: 'html', html: '<p class="muted">Đây là bài chuẩn bị. Buổi sau giáo viên kiểm tra từ vựng trên lớp. Câu trả lời mẫu hiện ra sau khi em nộp bài.</p>' },
-      vocab('hv1', [...PREPS.map(([, w, ipa]) => [w, ipa]), ...VA, ...VB, ...VC, ...VD, ...VE, ...VU],
-        'HW 1. Viết nghĩa tiếng Việt cho các từ ở mục 1, mục 2 (A–E) và mục 3.2 (bấm ✓ Kiểm tra nghĩa để xem đúng chưa). Đọc to mỗi từ 3 lần theo IPA.'),
+      vocab('hv1', [...PREPS.map(([, w, ipa]) => [w, ipa]), ...VA, ...VB, ...VC, ...VD, ...VU, ...G5, ...G6, ...G7],
+        'HW 1. Viết nghĩa tiếng Việt cho các từ ở mục 1, mục 2, mục 3.2 và các Từ gợi ý (bấm ✓ Kiểm tra nghĩa để xem đúng chưa). Đọc to mỗi từ 3 lần theo IPA.'),
       { t: 'ex', id: 'hw2', title: 'HW 2. TOEIC vocabulary. Complete the sentences with words from the box.',
-        box: ['tray', 'picnic', 'folder', 'scale', 'vendor', 'stove', 'apron', 'coworker'],
+        box: ['grass', 'picnic', 'folder', 'scale', 'vendor', 'stove', 'apron', 'coworker'],
         items: blanks([
           '1. Please put these papers in the blue ___.',
           '2. The ___ is selling fresh fruit at the market.',
           '3. The chef is wearing a white ___.',
           '4. Put the pan on the ___ and turn on the heat.',
           '5. My ___ and I have lunch together every day.',
-          '6. The waiter is carrying drinks on a ___.',
+          "6. Please don't walk on the ___.",
           "7. Let's have a ___ in the park this weekend.",
           '8. Please weigh the apples on the ___.',
         ]) },
-      { t: 'ex', id: 'hw3', title: "HW 3. Read about Lan's office. Complete it with prepositions from the box.",
+      { t: 'ex', id: 'hw3', title: 'HW 3. Prepositions. Complete the sentences with prepositions from the box.',
+        box: ['above', 'between', 'in', 'under', 'at', 'next to', 'on', 'behind'],
+        items: blanks([
+          '1. The cat is sleeping ___ the bed. Only its tail is outside.',
+          '2. Put your phone ___ the table, please.',
+          '3. The clock is ___ the door. It is high on the wall.',
+          '4. The milk is ___ the fridge.',
+          '5. The bank is ___ the post office and the café.',
+          '6. A woman is sitting ___ her desk.',
+          "7. The car is parked ___ the house, so you can't see it from the street.",
+          '8. My office is ___ the meeting room. They share a wall.',
+        ]) },
+      { t: 'ex', id: 'hw4', title: 'HW 4. Look at Photos A–D (mục 2) again. True or False? Choose T or F. Sửa câu sai cho đúng.',
+        intro: 'Câu nào F thì nói (hoặc ghi vào 📝 Ghi chú) câu đúng.',
+        side: SIDE_AD(),
+        items: [
+          '1. Photo A: The two coworkers are standing next to some mailboxes.',
+          '2. Photo A: The man is sitting behind a desk.',
+          '3. Photo B: The fruit is in front of the vendor.',
+          '4. Photo B: The customer is behind the counter.',
+          '5. Photo C1: The chef is standing in front of a stove.',
+          '6. Photo C2: The baker is standing behind a counter.',
+          '7. Photo D1: The young people are sitting on the grass.',
+          '8. Photo D2: The two people are walking between two cars.',
+        ].map((q, i) => ({ id: String(i + 1), q, kind: 'select', options: ['T', 'F'] })) },
+      { t: 'ex', id: 'hw5', title: "HW 5. Read about Lan's office. Complete it with prepositions from the box.",
         box: ['across from', 'under', 'next to', 'between', 'on', 'above', 'at', 'in'],
         cloze: `<p class="ad">My office is small but nice. My desk is (1) [[1]] the window, so I have a lot of light. My laptop is (2) [[2]] the desk, and my bag is (3) [[3]] the desk, on the floor. There is a big clock (4) [[4]] the door. My chair is (5) [[5]] the desk and the bookshelf. There are some files (6) [[6]] the drawer. Behind my office, there is a small kitchen. My favorite café is (7) [[7]] our building, on the other side of the street. When I sit (8) [[8]] my desk, I can see the café through the window.</p>` },
-      { t: 'ex', id: 'hw4', title: 'HW 4. Write the plural form.', cols: 4,
+      { t: 'ex', id: 'hw6', title: 'HW 6. Write the plural form.', cols: 4,
         intro: 'foot → feet là từ bất quy tắc mới (giống man → men).',
         items: blanks(['bus', 'watch', 'dish', 'city', 'toy', 'wife', 'leaf', 'man', 'foot', 'person'].map((w, i) => `${i + 1}. ${w} → ___`)) },
-      { t: 'ex', id: 'hw5', title: 'HW 5. Write is or are. Then write the correct noun.',
+      { t: 'ex', id: 'hw7', title: 'HW 7. Write is or are. Then write the correct noun.',
         intro: 'Ô thứ nhất: is hoặc are. Ô thứ hai: chép lại danh từ đúng trong ngoặc.',
         cloze: `<ol class="pairs">${[
           ['There [[1v]] some [[1n]] in the lobby.', 'furniture / furnitures'],
@@ -268,14 +261,14 @@ export default {
           ['There [[7v]] a [[7n]] on the counter.', 'vase / vases'],
           ['Some [[8n]] [[8v]] on the table.', 'key / keys'],
         ].map(([s, o]) => `<li>${s} <span class="muted">(${o})</span></li>`).join('')}</ol>` },
-      { t: 'h2', text: 'HW 6. New pictures. Learn the new words first. Then write ONE sentence for each picture with both words.', for: ['hv6', 'hw6'] },
-      vocab('hv6', VH6),
-      { t: 'ex', id: 'hw6', title: 'Photos H1–H7 · write ONE sentence for each picture with both words.',
+      { t: 'h2', text: 'HW 8. New pictures. Learn the new words first. Then write ONE sentence for each picture with both words.', for: ['hv8', 'hw8'] },
+      vocab('hv8', VH6),
+      { t: 'ex', id: 'hw8', title: 'Photos H1–H7 · write ONE sentence for each picture with both words.',
         clozeKind: 'free',
         cloze: `<div class="wpics">${[['h1', 'man / ball'], ['h2', 'plate / in front of'], ['h3', 'box / truck'], ['h4', 'person / in'],
           ['h5', 'woman / on'], ['h6', 'woman / car'], ['h7', 'people / bridge']]
           .map(([ph, w]) => pic(ph, ph.toUpperCase(), '', w, ph)).join('')}</div>` },
-      { t: 'ex', id: 'hw7', title: 'HW 7. Tự kiểm tra HW 6 (chọn Có hoặc Chưa).', ungraded: true,
+      { t: 'ex', id: 'hw9', title: 'HW 9. Tự kiểm tra HW 8 (chọn Có hoặc Chưa).', ungraded: true,
         options: ['Có', 'Chưa'], clozeKind: 'select',
         cloze: `<table class="lt selfcheck"><tr><th>Câu</th><th>Đủ 2 từ?</th><th>Có vật mốc sau giới từ?</th><th>Số ít/số nhiều + is/are đúng?</th><th>Viết hoa + dấu chấm?</th><th>Đúng tranh?</th></tr>${
           ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7'].map((h) => `<tr><td><b>${h}</b></td>${['a', 'b', 'c', 'd', 'e'].map((c) => `<td>[[${h.toLowerCase()}${c}]]</td>`).join('')}</tr>`).join('')}</table>` },
@@ -283,7 +276,8 @@ export default {
       // ---------- Câu trả lời mẫu (chỉ hiện sau khi nộp bài)
       { t: 'html', afterSubmit: true, html: `
         <h2>Câu trả lời mẫu</h2>
-        <p class="muted"><i>Bài viết HW 6 có nhiều câu đúng: câu của em không cần giống hệt, chỉ cần đủ 2 từ, đúng ngữ pháp và đúng tranh.</i></p>
+        <p><b>HW 4 · Sửa câu sai:</b> 2. ${S('The man is standing next to the woman.')} · 4. ${S('The customer is in front of the counter.')} · 8. ${S('They are walking along a path.')}</p>
+        <p class="muted"><i>Bài viết HW 8 có nhiều câu đúng: câu của em không cần giống hệt, chỉ cần đủ 2 từ, đúng ngữ pháp và đúng tranh.</i></p>
         <table class="lt"><tr><th>Tranh · Từ</th><th>Câu đúng (chọn 1 cách)</th></tr>
           <tr><td><b>H1</b> · man / ball</td><td>A man is kicking a ball.<br>A soccer player is kicking the ball on the field.<br>A man is running toward a ball.</td></tr>
           <tr><td><b>H2</b> · plate / in front of</td><td>A plate of food is in front of the woman.<br>There is a plate of pasta in front of a woman.<br>A woman is eating from a plate in front of her.</td></tr>
