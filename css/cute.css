@@ -5,8 +5,8 @@
 :root {
   --bg: #f3faf5;
   --card: #fff;
-  --text: #24352b;
-  --muted: #6b7d71;
+  --text: #14231a;
+  --muted: #45584b;
   --line: #e1efe5;
   --brand: #2f9e5b;
   --brand-dark: #23854a;
@@ -30,6 +30,10 @@
   font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 html { background: var(--bg); }
+/* chữ rõ hơn: đậm hơn một chút, to hơn một chút, làm mịn nét */
+body { font-weight: 500; font-size: 16.5px; -webkit-font-smoothing: auto; text-rendering: optimizeLegibility; }
+b, strong, th { font-weight: 800; }
+.lesson-sub, .muted, .small { font-weight: 500; }
 body { min-height: 100vh;
   background-color: var(--bg);
   background-image: radial-gradient(#d9efe0 1.2px, transparent 1.2px);
@@ -46,7 +50,7 @@ h1 { font-size: 1.75rem; }
 .brand { color: var(--brand-deep); }
 .brand .tree { transition: transform .4s var(--bounce); filter: none; }
 .brand:hover .tree { transform: rotate(-10deg) scale(1.15); }
-.top nav a { color: var(--muted); font-weight: 700; transition: background .2s, color .2s, transform .2s var(--bounce); }
+.top nav a { color: #2c3f33; font-weight: 700; transition: background .2s, color .2s, transform .2s var(--bounce); }
 .top nav a:hover { background: var(--brand-soft); color: var(--brand-deep); transform: translateY(-2px); }
 .top nav a.active { background: var(--brand); color: #fff; box-shadow: 0 3px 0 var(--brand-deep); }
 .picker, .me { color: var(--muted); }
