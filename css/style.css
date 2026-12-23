@@ -458,3 +458,15 @@ table.students td { vertical-align: middle; }
   .ex-side .side-photos figure { flex: 0 0 104px; }
   .ex-side .muted { display: none; }
 }
+
+/* Logo cây: đung đưa, chớp mắt, lá nhỏ ngoe nguẩy */
+.tree .t-top { transform-origin: 32px 46px; animation: tree-sway 4s ease-in-out infinite; }
+.tree .t-eyes { transform-origin: 32px 30px; animation: tree-blink 4.5s infinite; }
+.tree .t-leaf { transform-origin: 32px 10px; animation: tree-leaf 2.4s ease-in-out infinite; }
+@keyframes tree-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes tree-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+@keyframes tree-leaf { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } }
+.login-logo .tree { animation: tree-hop 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes tree-hop { 0%, 70%, 100% { transform: translateY(0) scale(1); } 78% { transform: translateY(0) scale(1.06, .94); }
+  86% { transform: translateY(-8px) scale(.97, 1.03); } 93% { transform: translateY(0) scale(1.03, .97); } }
+@media (prefers-reduced-motion: reduce) { .tree *, .login-logo .tree { animation: none !important; } }

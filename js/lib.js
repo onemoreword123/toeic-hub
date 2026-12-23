@@ -63,14 +63,17 @@ export function fmtDuration(sec) {
 
 /** Logo cây (SVG tự vẽ) */
 export const TREE = `<svg class="tree" viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M29 40h6v17a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z" fill="#8b5a2b"/>
-  <path d="M32 47l-7-6M32 50l8-7" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="32" cy="24" r="17" fill="#15803d"/>
-  <circle cx="19" cy="31" r="11" fill="#166534"/>
-  <circle cx="45" cy="31" r="11" fill="#166534"/>
-  <circle cx="26" cy="15" r="9" fill="#22c55e"/>
-  <circle cx="39" cy="17" r="8" fill="#4ade80"/>
-  <circle cx="24" cy="26" r="2.2" fill="#bbf7d0"/><circle cx="40" cy="28" r="1.8" fill="#bbf7d0"/>
+  <ellipse cx="32" cy="59" rx="13" ry="2.4" fill="#1d5e37" opacity=".1"/>
+  <rect x="28" y="40" width="8" height="18" rx="4" fill="#c08a5b"/>
+  <g class="t-top">
+    <g fill="#5cc98a"><circle cx="32" cy="27" r="17"/><circle cx="18.5" cy="33" r="10.5"/><circle cx="45.5" cy="33" r="10.5"/>
+      <circle cx="24" cy="19" r="10"/><circle cx="40" cy="19" r="10"/></g>
+    <ellipse cx="23" cy="17" rx="5" ry="3.2" fill="#a3eabf" transform="rotate(-25 23 17)"/>
+    <g class="t-leaf"><path d="M32 10c0-4.5 3.2-7 7.5-7 0 4.2-3.2 7-7.5 7z" fill="#8fe0ae"/><path d="M32 10c0-3.6-2.4-5.6-5.6-5.6 0 3.3 2.3 5.6 5.6 5.6z" fill="#5cc98a"/></g>
+    <g class="t-eyes" fill="#23432f"><ellipse cx="26" cy="30" rx="1.9" ry="2.5"/><ellipse cx="38" cy="30" rx="1.9" ry="2.5"/></g>
+    <path d="M29.5 34.2q2.5 2.6 5 0" stroke="#23432f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <g fill="#ff9fb7" opacity=".85"><ellipse cx="21.5" cy="34" rx="2.7" ry="1.7"/><ellipse cx="42.5" cy="34" rx="2.7" ry="1.7"/></g>
+  </g>
 </svg>`;
 
 export const SKILL = { speaking: '🎤 Speaking', writing: '✍️ Writing', both: '🎤 + ✍️' };
