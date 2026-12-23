@@ -7,6 +7,7 @@ import students from './views/students.js';
 import homework from './views/homework.js';
 import writing from './views/writing.js';
 import speaking from './views/speaking.js';
+import './fx.js'; // hiệu ứng giao diện
 
 const routes = { '': dashboard, lessons: classes, log, homework, speaking, writing, students };
 const NAV = [

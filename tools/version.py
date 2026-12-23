@@ -14,7 +14,9 @@ if '<script type="importmap">' in html:
     html = re.sub(r'<script type="importmap">.*?</script>', block, html, flags=re.S)
 else:
     html = html.replace('<link rel="stylesheet"', block + '\n  <link rel="stylesheet"', 1)
-html = re.sub(r'href="css/style\.css(\?v=[^"]*)?"', f'href="css/style.css?v={h(root / "css/style.css")}"', html)
+for c in sorted((root / 'css').glob('*.css')):
+    n = c.name.replace('.', r'\.')
+    html = re.sub(rf'href="css/{n}(\?v=[^"]*)?"', f'href="css/{c.name}?v={h(c)}"', html)
 html = re.sub(r'src="js/app\.js(\?v=[^"]*)?"', f'src="js/app.js?v={h(root / "js/app.js")}"', html)
 (root / 'index.html').write_text(html)
 print(f'{len(imports)} files versioned')
