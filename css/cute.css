@@ -29,7 +29,8 @@
   --bounce: cubic-bezier(.34, 1.56, .64, 1);
   font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-body {
+html { background: var(--bg); }
+body { min-height: 100vh;
   background-color: var(--bg);
   background-image: radial-gradient(#d9efe0 1.2px, transparent 1.2px);
   background-size: 22px 22px;
