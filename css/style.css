@@ -488,3 +488,9 @@ table.students td { vertical-align: middle; }
 .kwtable td:first-child { width: 42%; }
 .kwtable input, .parts input.note-in { width: 100%; }
 @media (max-width: 760px) { .ex-side .side-photos.one figure { flex: 0 0 min(70%, 260px); } }
+.three .score2, .three .score1 { padding: .25rem .6rem; border-radius: 8px; margin: .35rem 0; }
+.three .score2 { background: #fff7e6; }
+.three .score1 { background: #fdecef; }
+h3.part { padding: .3rem .7rem; border-radius: 0 10px 10px 0; background: #fbfdfb; margin-top: 1.2rem; }
+h3.part.p1 { border-left: 5px solid #5ccf86; } h3.part.p2 { border-left: 5px solid #8fd3f4; } h3.part.p3 { border-left: 5px solid #ff9eb5; }
+.frame-fill li.p1 .tag { background: #e6f8ed; } .frame-fill li.p2 .tag { background: #e5f6fd; } .frame-fill li.p3 .tag { background: #ffe8ee; }
