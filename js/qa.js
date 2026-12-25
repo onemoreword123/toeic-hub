@@ -79,9 +79,9 @@ export function playQA(box, { onPrepEnd } = {}) {
         });
       });
     };
-    speak(q, 0.9, start);
+    speak(`${q} Begin preparing now.`, 0.9, start);
     // một số máy (iPhone) không báo đọc xong → tự bắt đầu sau thời gian ước tính
-    setTimeout(start, 1500 + q.split(/\s+/).length * 420);
+    setTimeout(start, 2500 + q.split(/\s+/).length * 420);
   });
 }
 
@@ -105,5 +105,92 @@ if (typeof document !== 'undefined' && !window.__qaBound) {
       }
       all._busy = false; all.textContent = all.dataset.label;
     }
+  });
+}
+
+// ---------------------------------------------------------------- 🎧 Phòng thi thử Q5–7 (như thi thật)
+// Máy đọc tình huống → mỗi câu: đọc câu hỏi + "Begin preparing now" → 3 giây chuẩn bị → bíp → đếm giờ nói → tự sang câu sau.
+const sayP = (text, rate = 0.9) => new Promise((res) => {
+  let ok = false; const fin = () => { if (!ok) { ok = true; res(); } };
+  if ('speechSynthesis' in window) speak(text, rate, fin);
+  setTimeout(fin, 1500 + String(text).split(/\s+/).length * 430);
+});
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export const examHtml = (exam) => `
+  <div class="exam-room" data-exam="${esc(exam.id)}">
+    <div class="exam-head"><b>🎧 Phòng thi thử Q5–7 · ${esc(exam.title)}</b></div>
+    <div class="exam-screen">
+      <p class="situation"><i>${esc(exam.situation)}</i></p>
+      ${exam.qs.map((q, i) => `
+        <div class="exam-q" data-q="${esc(q)}" data-sec="${i === 2 ? 30 : 15}">
+          <div class="qa-bar"><b class="qa-label">Question ${i + 5}</b><span class="muted small">3 giây chuẩn bị · nói ${i === 2 ? 30 : 15} giây</span><span class="qa-clock"></span></div>
+          <details class="qa-show"><summary>👀 Không nghe được? Bấm để hiện câu hỏi</summary><p class="qa-text">${esc(q)}</p></details>
+        </div>`).join('')}
+    </div>
+    <div class="exam-ctl">
+      <button type="button" class="exam-start">▶ Bắt đầu thi</button>
+      <label class="small"><input type="checkbox" class="exam-rec" checked> 🎙 Ghi âm cả bài để nghe lại</label>
+    </div>
+    <div class="exam-play"></div>
+  </div>`;
+
+async function runExam(room, btn) {
+  if (room._busy) { room._stop = true; window.speechSynthesis?.cancel(); return; }
+  room._busy = true; room._stop = false; btn.textContent = '⏹ Dừng thi';
+  const qs = [...room.querySelectorAll('.exam-q')];
+  qs.forEach((q) => { q.classList.remove('prep', 'talk', 'over', 'now'); q.querySelector('.qa-clock').textContent = ''; });
+  // ghi âm (chỉ lưu trên máy để nghe lại, không gửi đi)
+  let rec = null, stream = null; const chunks = [];
+  if (room.querySelector('.exam-rec').checked && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(stream); rec.ondataavailable = (e) => e.data.size && chunks.push(e.data); rec.start();
+    } catch { toast('Không mở được micro — vẫn thi được nhưng không ghi âm.', 'err'); }
+  }
+  const tick = async (q, sec, cls, label) => {
+    q.classList.remove('prep', 'talk'); q.classList.add(cls);
+    const clock = q.querySelector('.qa-clock'), end = Date.now() + sec * 1000;
+    while (!room._stop) {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0) break;
+      clock.textContent = `${label} 00:${String(left).padStart(2, '0')}`;
+      await wait(200);
+    }
+  };
+  if (!room._stop) await sayP(room.querySelector('.situation').textContent);
+  for (const [i, q] of qs.entries()) {
+    if (room._stop) break;
+    q.classList.add('now'); q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    q.querySelector('.qa-clock').textContent = '🔊 Đang đọc câu hỏi…';
+    await sayP(`Question ${i + 5}. ${q.dataset.q}`);
+    if (room._stop) break;
+    await sayP('Begin preparing now.', 1);
+    await tick(q, 3, 'prep', '⏳ PREPARATION TIME');
+    if (room._stop) break;
+    beep();
+    await tick(q, +q.dataset.sec, 'talk', '🎙 RESPONSE TIME');
+    q.classList.remove('talk', 'now'); q.classList.add('over');
+    q.querySelector('.qa-clock').textContent = room._stop ? '' : '✓ Hết giờ';
+    beep(); await wait(1200);
+  }
+  if (rec) {
+    await new Promise((r) => { rec.onstop = r; rec.stop(); });
+    stream.getTracks().forEach((t) => t.stop());
+    if (chunks.length) {
+      const url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+      room.querySelector('.exam-play').innerHTML = `<p class="small"><b>Bản ghi bài thi</b> (chỉ lưu trên máy này, nghe lại rồi tự kiểm tra):</p>
+        <audio controls src="${url}"></audio> <a class="small" href="${url}" download="thi-thu-q5-7.webm">⬇ Tải về</a>`;
+    }
+  }
+  room._busy = false; btn.textContent = '▶ Thi lại';
+  if (!room._stop) toast('Xong bài thi! Nghe lại bản ghi và viết lại câu trả lời bên dưới.');
+}
+
+if (typeof document !== 'undefined' && !window.__examBound) {
+  window.__examBound = true;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.exam-start');
+    if (b) runExam(b.closest('.exam-room'), b);
   });
 }

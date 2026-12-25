@@ -531,3 +531,17 @@ ul.samples { margin: .2rem 0; padding-left: 1.1rem; }
 .qa-text { font-weight: 700; margin: .3rem 0 0; }
 .qa-run { margin: .3rem 0 .6rem; }
 .situation { background: var(--brand-soft, #eef9f1); border-radius: 10px; padding: .6rem .8rem; }
+
+/* 🎧 Phòng thi thử Q5–7 */
+.exam-room { border: 2px solid var(--brand); border-radius: 14px; padding: .8rem 1rem; background: #fff; }
+.exam-head { font-size: 1.08rem; color: var(--brand); margin-bottom: .4rem; }
+.exam-q { border: 1px dashed #bfe3cb; border-radius: 10px; padding: .5rem .7rem; margin: .45rem 0; }
+.exam-q.now { border-style: solid; border-color: var(--brand); box-shadow: 0 0 0 3px #d9f2e1; }
+.exam-q.prep .qa-clock { color: #b7791f; }
+.exam-q.talk { border-color: #d62e4a; background: #fff7f8; }
+.exam-q.talk .qa-clock { color: #d62e4a; }
+.exam-q.over .qa-clock { color: var(--brand); }
+.exam-ctl { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: .5rem; }
+.exam-play audio { max-width: 100%; vertical-align: middle; }
+.exam-ctl label { display: inline-flex; align-items: center; gap: .35rem; }
+.exam-ctl label input { width: auto; margin: 0; }
