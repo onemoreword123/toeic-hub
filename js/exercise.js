@@ -37,7 +37,7 @@ export const isSelfCheck = (ex) => ex.kind === 'vocab';
 /** Tổng số ô được chấm của một bài tập */
 export function gradedCount(ex) {
   if (ex.ungraded) return 0;
-  if (ex.cloze) return GRADED.has(ex.clozeKind || 'blank') ? (ex.cloze.match(/\[\[\w+\]\]/g) || []).length : 0;
+  if (ex.cloze) return GRADED.has(ex.clozeKind || 'blank') ? (ex.cloze.match(/\[\[\w+(\|\w+)?\]\]/g) || []).length : 0;
   return (ex.items || []).filter((i) => GRADED.has(i.kind)).length;
 }
 
@@ -72,7 +72,7 @@ function control(ex, id, kind, options) {
     case 'note':
       return `<input class="note-in" data-item="${esc(id)}" data-k="note" autocomplete="off">`;
     case 'free':
-      return `<textarea data-item="${esc(id)}" data-k="free" rows="2"></textarea>`;
+      return `<textarea data-item="${esc(id)}" data-k="free" rows="3"></textarea>`;
     default:
       return `<input class="blank" data-item="${esc(id)}" data-k="blank" autocomplete="off" spellcheck="false">`;
   }
@@ -138,7 +138,7 @@ function exercise(ex, o) {
       <h4 class="ex-title">${esc(ex.title)}</h4>${ex.intro ? `<p class="muted small">${esc(ex.intro)}</p>` : ''}${listenGame(ex)}</section>`;
   }
   const body = !ex.items && !ex.cloze ? '' : ex.cloze
-    ? `<div class="cloze-wrap">${ex.cloze.replace(/\[\[(\w+)\]\]/g, (_, id) => control(ex, id, ex.clozeKind || 'blank'))}</div>`
+    ? `<div class="cloze-wrap">${ex.cloze.replace(/\[\[(\w+)(?:\|(\w+))?\]\]/g, (_, id, k) => control(ex, id, k || ex.clozeKind || 'blank'))}</div>`
     : `<div class="items${ex.cols ? ` cols cols-${ex.cols}` : ''}">${ex.items.map((it) => item(ex, it)).join('')}</div>`;
   const box = ex.box ? `<div class="wordbox">${ex.box.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : '';
   const acts = [];
@@ -267,7 +267,7 @@ export function setReadOnly(root, ro) {
 export function bindExercises(root, h) {
   root.addEventListener('click', (e) => {
     const t = e.target;
-    if (t.matches('.photos img, .wpic img')) { t.classList.toggle('zoom'); return; } // bấm ảnh để phóng to
+    if (t.matches('.photos img, .wpic img, .place-grid img')) { t.classList.toggle('zoom'); return; } // bấm ảnh để phóng to
     const sayEl = t.closest('[data-say], .say');
     if (sayEl && root.contains(sayEl)) {
       const txt = sayEl.dataset.say || sayEl.textContent.toLowerCase(); // chữ IN HOA (trọng âm) đọc như chữ thường
