@@ -15,7 +15,7 @@ const photoBox = (list, cls = '') => `<div class="photos ${cls}">${list.map(([x,
 const SIDE_AD = () => `<div class="photos side-photos">${[['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D']].map(([x, cap]) =>
   `<figure><img src="${P(x)}" alt="Photo ${cap}" loading="lazy"><figcaption>PHOTO ${cap}</figcaption></figure>`).join('')}</div><p class="muted small">Bấm ảnh để phóng to</p>`;
 const side = (x, cap) => `<div class="photos side-photos one"><figure><img src="${P(x)}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure></div><p class="muted small">Bấm ảnh để phóng to</p>`;
-// Câu mẫu bấm được để nghe, đánh dấu 3 phần
+// Câu mẫu bấm được để nghe
 const say = (t) => S(t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), t.replace(/\*\*/g, ''));
 const sample = (title, text) => `<div class="sample"><b>${title}</b> ${S('🔊', text.replace(/\*\*/g, ''))}<br>${say(text)}</div>`;
 // Nút ghi âm dạng thi thật Q3–4
@@ -31,12 +31,9 @@ const V4 = [['pulling', '/ˈpʊlɪŋ/'], ['pushing', '/ˈpʊʃɪŋ/'], ['cooking
 const V2 = [['waiter', '/ˈweɪtə/'], ['worker', '/ˈwɜːkə/'], ['dentist', '/ˈdentɪst/'], ['patient', '/ˈpeɪʃnt/'], ['chef', '/ʃef/'],
   ['customer', '/ˈkʌstəmə/'], ['shelves', '/ʃelvz/'], ['uniform', '/ˈjuːnɪfɔːm/'], ['apron', '/ˈeɪprən/'], ['face mask', '/ˈfeɪs mɑːsk/'],
   ['hard hat', '/ˈhɑːd hæt/'], ['safety vest', '/ˈseɪfti vest/'], ['X-ray', '/ˈeks reɪ/'], ['screen', '/skriːn/']];
-const V3A = [['at the center', '/ət ðə ˈsentə/'], ['in the foreground', '/ɪn ðə ˈfɔːɡraʊnd/'], ['on the left side', '/ɒn ðə ˈleft saɪd/'],
-  ['on the right side', '/ɒn ðə ˈraɪt saɪd/'], ['in the background', '/ɪn ðə ˈbækɡraʊnd/'], ['notice', '/ˈnəʊtɪs/']];
-const V3B = [['coworkers', '/ˈkəʊwɜːkəz/'], ['tourists', '/ˈtʊərɪsts/'], ['family members', '/ˈfæməli ˌmembəz/'],
-  ['classmates', '/ˈklɑːsmeɪts/'], ['calm', '/kɑːm/'], ['busy workday', '/ˈbɪzi ˈwɜːkdeɪ/']];
+const V3 = [['picture', '/ˈpɪktʃə/'], ['wearing', '/ˈweərɪŋ/'], ['background', '/ˈbækɡraʊnd/'], ['classroom', '/ˈklɑːsruːm/']];
 const V4G = [['equipment', '/ɪˈkwɪpmənt/'], ['tool', '/tuːl/'], ['machine', '/məˈʃiːn/'], ['food', '/fuːd/'], ['things', '/θɪŋz/']];
-const V5 = [['cashier', '/kæˈʃɪə/'], ['checkout', '/ˈtʃekaʊt/'], ['cash register', '/ˈkæʃ ˌredʒɪstə/'], ['vest', '/vest/']];
+const V5 = [['cashier', '/kæˈʃɪə/'], ['supermarket', '/ˈsuːpəmɑːkɪt/'], ['cash register', '/ˈkæʃ ˌredʒɪstə/'], ['vest', '/vest/']];
 const V6 = [['food truck', '/ˈfuːd trʌk/'], ['buy', '/baɪ/'], ['street', '/striːt/'],
   ['artist', '/ˈɑːtɪst/'], ['paint (v.)', '/peɪnt/'], ['studio', '/ˈstjuːdiəʊ/']];
 const H3 = [['fix', '/fɪks/'], ['watch', '/wɒtʃ/'], ['cable', '/ˈkeɪbl/'], ['computer', '/kəmˈpjuːtə/']];
@@ -45,18 +42,18 @@ const H6 = [['meeting', '/ˈmiːtɪŋ/'], ['office', '/ˈɒfɪs/'], ['chart', '/
 const H7 = [['park', '/pɑːk/'], ['bench', '/bentʃ/'], ['run', '/rʌn/'], ['dog', '/dɒɡ/'],
   ['bus stop', '/ˈbʌs stɒp/'], ['wait for', '/ˈweɪt fə/'], ['bus', '/bʌs/'], ['building', '/ˈbɪldɪŋ/']];
 
-// Khung điền 3 phần: mỗi dòng là [số phần, câu có [[id]]]
-const frameFill = (rows) => `<ol class="frame-fill">${rows.map(([p, t]) => `<li class="p${p}"><span class="tag">${'①②③'[p - 1]}</span> ${t}</li>`).join('')}</ol>`;
+// Khung điền 4 bước: mỗi dòng là [số bước, câu có [[id]]]
+const frameFill = (rows) => `<ol class="frame-fill">${rows.map(([p, t]) => `<li class="p${p}"><span class="tag">${p}</span> ${t}</li>`).join('')}</ol>`;
 
 export default {
   id: 'lesson-05',
   title: 'Lesson 5',
   skill: 'speaking',
-  subtitle: 'Describe a picture (Q3–4) · Động từ hành động · Trang phục · Khung 3 phần: Mở đầu – Vị trí & chi tiết – Kết',
+  subtitle: 'Describe a picture (Q3–4) · Động từ hành động · Trang phục · Công thức 4 bước',
   blocks: [
     { t: 'html', html: `<p class="muted">Bấm vào chữ có gạch chấm hoặc 🔊 để nghe. Bấm vào ảnh để phóng to.</p>
       <div class="rule"><b>Đề thi Q3–4:</b> mỗi câu 1 tranh. <b>45 giây chuẩn bị, 30 giây nói.</b></div>
-      <p><b>Hôm nay học theo thứ tự:</b> (0) giám khảo chấm gì → (1) động từ hành động → (2) trang phục, người làm việc → (3) khung 3 phần → (4) khi quên từ → (5) luyện khung với tranh mới → (6) làm đề.</p>` },
+      <p><b>Hôm nay học theo thứ tự:</b> (0) giám khảo chấm gì → (1) động từ hành động → (2) trang phục, người làm việc → (3) công thức 4 bước → (4) khi quên từ → (5) luyện công thức với tranh mới → (6) làm đề.</p>` },
 
     // ---------------------------------------------------------------- 0
     { t: 'h1', text: '0. Giám khảo chấm gì? Làm sao được 3 điểm?' },
@@ -65,15 +62,15 @@ export default {
         <tr><td><b>3</b></td><td>Tả được những nét chính của tranh. Người nghe có thể phải cố một chút, nhưng nhìn chung hiểu được. Từ vựng và cấu trúc đủ để diễn đạt mạch lạc.</td><td>Nói đúng <b>ở đâu, ai, đang làm gì</b>. Câu đơn giản, đúng, dễ hiểu là đủ.</td></tr>
         <tr><td><b>2</b></td><td>Có liên quan đến tranh, nhưng có chỗ khó hiểu. Từ vựng và cấu trúc hạn chế.</td><td>Thiếu is/are, sai động từ, dừng lâu → người nghe không chắc mình hiểu đúng.</td></tr>
         <tr><td><b>1</b></td><td>Có thể liên quan đến tranh, nhưng rất khó nói thành câu.</td><td>Chỉ nói được từng từ rời: "student… bottle… science".</td></tr></table>
-      <div class="rule"><b>Kết luận:</b> để được 3 điểm cần tả những nét chính theo thứ tự hợp lý (chung → chính → phụ → kết). Không cần từ khó hay tả mọi chi tiết. Khoảng 5–6 câu ngắn, đúng, nói rõ là đủ cho 30 giây.</div>
+      <div class="rule"><b>Kết luận:</b> thang chấm chỉ yêu cầu tả những nét chính sao cho người nghe hiểu. Không cần từ khó, câu dài, đoán nghề nghiệp hay nói cảm xúc. Khoảng 5–6 câu ngắn, đúng, nói rõ là đủ cho 30 giây.</div>
       <h3>So sánh 3 câu trả lời cho cùng một tranh</h3>
       <div class="wpic"><figure><img src="${P('s')}" alt="Sample" loading="lazy"><figcaption>SAMPLE</figcaption></figure>
         <div class="three">
-          ${sample('✅ 3 điểm:', 'This picture shows a scene in a science class. At the center, I notice two students. They are doing an experiment. The student on the right is wearing safety glasses. There are a few bottles on the table. Overall, this feels like a busy school day.')}
+          ${sample('✅ 3 điểm:', 'This is a picture of a classroom. I can see two students. They are doing an experiment. There are some bottles on the table. One student is wearing safety glasses. In the background, there are some other students.')}
           <p class="score2"><b>⚠️ 2 điểm:</b> <i>This picture… science. Two student… they do experiment. Bottle on table.</i></p>
           <p class="score1"><b>❌ 1 điểm:</b> <i>Student… school… bottle… experiment.</i></p>
         </div></div>
-      <p>Câu trả lời 3 điểm có đủ 3 phần (mở đầu → vị trí & chi tiết → câu kết), câu nào cũng đủ chủ ngữ + động từ (is/are), nên người nghe hình dung được bức tranh.</p>` },
+      <p>Câu trả lời 3 điểm chỉ dùng 4 mẫu câu quen thuộc, từ dễ. Điểm khác biệt với câu 2 điểm: câu nào cũng đủ chủ ngữ + động từ (is/are), nên người nghe hình dung được bức tranh.</p>` },
 
     // ---------------------------------------------------------------- 1
     { t: 'h1', text: '1. Động từ hành động' },
@@ -89,7 +86,7 @@ export default {
     { t: 'h1', text: '2. Trang phục và người làm việc' },
     { t: 'html', html: `<p>Tranh Q3–4 thường có <b>người đang làm việc</b>. Để nói thêm câu, hãy nói <b>người đó là ai</b> và <b>đang mặc gì</b> (wearing…).</p>
       <p><b>Học từ:</b> nhìn Photos A–D, tìm người / vật trong tranh.</p>${photoBox([['a', 'PHOTO A'], ['b', 'PHOTO B'], ['c', 'PHOTO C'], ['d', 'PHOTO D']])}` },
-    vocab('v2', V2),
+    { ...vocab('v2', V2), side: SIDE_AD() },
     { t: 'ex', id: 'ex1', title: 'Exercise 1. Look at Photos A–D. Complete the sentences with words from the box.',
       side: SIDE_AD(),
       box: ['standing', 'cooking', 'pointing', 'holding', 'looking', 'pulling', 'serving', 'sitting'],
@@ -114,56 +111,38 @@ export default {
       ]) },
 
     // ---------------------------------------------------------------- 3
-    { t: 'h1', text: '3. Khung 3 phần: Mở đầu – Vị trí & chi tiết – Kết' },
-    { t: 'html', html: `<p>Bài nói cần đi theo thứ tự hợp lý: nói chung về bức tranh → người/vật chính → người/vật phụ và cảnh nền → câu kết. Mỗi phần có mẫu câu cố định, chỉ cần thay từ.</p>
-      <h3 class="part p1">Phần 1 – Mở đầu (1 câu): tranh ở đâu, về việc gì?</h3>
-      <table class="lt"><tr><th>Mẫu câu</th><th>Nghĩa</th><th>Ví dụ</th></tr>
-        <tr><td><b>${S('This picture shows a scene in')}</b> / at + địa điểm.</td><td>Bức ảnh cho thấy một khung cảnh ở…</td><td>${S('This picture shows a scene in an office.')}</td></tr>
-        <tr><td>${S('This photo seems to have been taken indoors')} / outdoors.</td><td>Bức ảnh có vẻ được chụp trong nhà / ngoài trời.</td><td>${S('This photo seems to have been taken outdoors.')}</td></tr>
-        <tr><td>${S('It looks like this is a picture of')} + hoạt động.</td><td>Trông như đây là ảnh về…</td><td>${S('It looks like this is a picture of a meeting.')}</td></tr></table>
-      <p class="muted">Chỉ cần học thuộc câu đầu tiên. Dùng <b>in</b> với không gian (in an office, in a park), <b>at</b> với một điểm (at a bus stop, at a counter) như Bài 4.</p>
-      <h3 class="part p2">Phần 2 – Vị trí & chi tiết (3–4 câu): người chính → người phụ → cảnh nền</h3>` },
-    vocab('v3a', V3A),
+    { t: 'h1', text: '3. Công thức 4 bước' },
+    { t: 'html', html: `<p>Dùng công thức này cho mọi tranh. Mỗi bước có mẫu câu cố định, chỉ cần thay từ. Mỗi câu ngắn (5–8 từ), nói chậm, rõ.</p>
+      <div class="ex-split"><aside class="ex-side">${side('s', 'SAMPLE')}</aside><div class="ex-main">
+      <table class="lt frame4"><tr><th>Bước</th><th>Mẫu câu</th><th>Ví dụ (tranh Sample)</th></tr>
+        <tr class="p1"><td><b>1. Opening</b><br><span class="muted">Ở đâu?</span></td><td>Cách A: ${S('This is a picture of')} a / an + nơi chốn.<br>Cách B (ngắn hơn): ${S('This is')} a / an + nơi chốn.</td><td>${S('This is a picture of a classroom.')} / ${S('This is a classroom.')}</td></tr>
+        <tr class="p2"><td><b>2. Main action</b><br><span class="muted">Ai? Đang làm gì?</span></td><td>${S('I can see')} + người. They are / He is / She is + V-ing.<br>(Hoặc nói thẳng: người + is / are + V-ing.)</td><td>${S('I can see two students. They are doing an experiment.')} / ${S('Two students are doing an experiment.')}</td></tr>
+        <tr class="p3"><td><b>3. Details</b><br><span class="muted">Đồ vật, trang phục</span></td><td>${S('There is')} / ${S('There are')} + đồ vật + giới từ.<br>He / She ${S('is wearing')} + trang phục.</td><td>${S('There are some bottles on the table.')} ${S('One student is wearing safety glasses.')}</td></tr>
+        <tr class="p4"><td><b>4. Location</b><br><span class="muted">Phía sau có gì?</span></td><td>${S('In the background, there is')} + a / an + 1 người / vật.<br>${S('In the background, there are')} + some / two… + nhiều người / vật.</td><td>${S('In the background, there are some other students.')}</td></tr></table>
+      </div></div>` },
+    vocab('v3', V3),
     { t: 'html', html: `
-      <table class="lt"><tr><th>Thứ tự</th><th>Mẫu câu</th><th>Ví dụ</th></tr>
-        <tr><td><b>① Người / vật chính</b></td><td>At the center / In the foreground, I notice + người. He / She / They <b>is / are</b> + V-ing.</td><td>${S('At the center, I notice a woman. She is pointing at a chart.')}</td></tr>
-        <tr><td><b>② Người phụ</b></td><td>On the left / right side, someone is + V-ing + near + đồ vật.</td><td>${S('On the left side, a man is sitting near a window.')}</td></tr>
-        <tr><td><b>③ Đồ vật</b></td><td>There are a few + đồ vật + next to / on + vị trí.</td><td>${S('There are a few cups on the table.')}</td></tr>
-        <tr><td><b>④ Cảnh nền</b></td><td>In the background, I can see + cảnh nền.</td><td>${S('In the background, I can see a big window.')}</td></tr></table>
-      <p class="muted"><b>foreground</b> = phần gần người xem (phía trước tranh) · <b>background</b> = phần xa (phía sau tranh). Không cần nói đủ ①②③④: ① là bắt buộc, sau đó chọn 2 phần dễ nói nhất.</p>
-      <h3 class="part p3">Phần 3 – Suy luận & kết (1 câu)</h3>` },
-    vocab('v3b', V3B),
-    { t: 'html', html: `
-      <table class="lt"><tr><th>Mẫu câu</th><th>Nghĩa</th><th>Dùng khi</th></tr>
-        <tr><td>${S('They might be coworkers')} / tourists / family members / classmates.</td><td>Họ có thể là…</td><td>Tranh có nhiều người</td></tr>
-        <tr><td>${S('It seems like everyone is enjoying the moment.')}</td><td>Có vẻ ai cũng đang vui.</td><td>Người trong tranh đang cười, nghỉ ngơi</td></tr>
-        <tr><td><b>${S('Overall, this feels like a calm afternoon')}</b> / ${S('a busy workday')}.</td><td>Nhìn chung, khung cảnh gợi cảm giác…</td><td>Dùng được cho mọi tranh</td></tr></table>
-      <p class="muted">Dùng <b>might / seems / feels like</b> vì đây là đoán, không chắc chắn. Câu "Overall, this feels like…" là câu kết an toàn nhất, học thuộc câu này.</p>
-      <h3>Ghép lại: câu trả lời mẫu 30 giây</h3>
-      <div class="three">
-        <p>${S('🔊 Nghe cả đoạn', 'This picture shows a scene in an office. At the center, I notice a woman. She is pointing at a chart. On the left side, two men are sitting at a table. There are a few papers on the table. They might be coworkers. Overall, this feels like a busy workday.')}</p>
-        <p class="p1"><b>① Mở đầu:</b> ${S('This picture shows a scene in an office.')}</p>
-        <p class="p2"><b>② Vị trí & chi tiết:</b> ${S('At the center, I notice a woman.')} ${S('She is pointing at a chart.')} ${S('On the left side, two men are sitting at a table.')} ${S('There are a few papers on the table.')}</p>
-        <p class="p3"><b>③ Kết:</b> ${S('They might be coworkers.')} ${S('Overall, this feels like a busy workday.')}</p></div>
+      <p class="muted"><b>Bước 1:</b> chọn 1 trong 2 cách, cả hai đều đúng và đủ điểm. Nhớ <b>a / an</b>: a classroom, a park, an office.
+        <b>Bước 2:</b> "I can see" không bắt buộc. Nói thẳng "Two students are…" cũng đúng. "I can see" giúp có thêm 1–2 giây để nghĩ.</p>
       <div class="rule"><b>3 nguyên tắc:</b><ul>
-        <li>Câu nào cũng có <b>is / are</b>. Không nói "She pointing…", phải nói "She <b>is</b> pointing…".</li>
-        <li>Nói cái mình biết. Thấy chi tiết khó thì bỏ qua, chọn chi tiết khác dễ nói hơn.</li>
-        <li>Luôn nói câu kết. Còn 5 giây thì nói ngay "Overall, this feels like…" để bài nói trọn vẹn.</li></ul></div>
-      <p><b>45 giây chuẩn bị:</b> không viết câu. Nghĩ 4 từ khóa theo thứ tự: nơi chốn – người chính + hành động – 1 vị trí khác (left / right / background) – câu kết. Ví dụ: <i>office – woman, pointing – left: two men – busy workday</i>.</p>` },
-    { t: 'ex', id: 'ex3a', title: 'Exercise 3 (a). Nói nhanh. Biến gợi ý thành câu hoàn chỉnh trong 5 giây. Nhớ is / are.',
-      ungraded: true, revealLabel: '💡 Xem câu gợi ý (nói xong mới mở)',
-      cloze: `<ol class="pairs">${['at the center / the waiter / serve / coffee', 'on the right side / two workers / stand / next to the shelves',
-        'in the foreground / the dentist / point at / the screen', 'on the left side / a woman / sit / in a chair', 'in the background / the chefs / cook']
+        <li>Câu nào cũng có <b>is / are</b>. Không nói "They doing…", phải nói "They <b>are</b> doing…".</li>
+        <li>Nói cái mình biết. Thấy chi tiết khó thì bỏ qua, chọn chi tiết khác dễ nói hơn. Không cần nói đủ mọi thứ trong tranh.</li>
+        <li>Không im lặng. Hết ý thì nói thêm 1 câu There is / There are về một đồ vật bất kỳ.</li></ul></div>
+      <p><b>45 giây chuẩn bị:</b> không viết câu. Nghĩ 4 từ khóa theo 4 bước: nơi chốn – ai + làm gì – 1 đồ vật – phía sau. Ví dụ: <i>classroom – two students, experiment – bottles – other students</i>.</p>` },
+    { t: 'ex', id: 'ex3a', title: 'Exercise 3 (a). Nói nhanh (Bước 2). Biến gợi ý thành câu hoàn chỉnh trong 5 giây. Nhớ is / are.',
+      ungraded: true, side: SIDE_AD(), revealLabel: '💡 Xem câu gợi ý (nói xong mới mở)',
+      cloze: `<ol class="pairs">${['the waiter / serve / coffee', 'two workers / stand / next to the shelves',
+        'the dentist / point at / the screen', 'a woman / sit / in a chair', 'the chef / wear / a white uniform']
         .map((c) => `<li><span class="kw">${c}</span></li>`).join('')}</ol>`,
-      reveal: `<ol class="pairs">${['At the center, the waiter is serving coffee.', 'On the right side, two workers are standing next to the shelves.',
-        'In the foreground, the dentist is pointing at the screen.', 'On the left side, a woman is sitting in a chair.', 'In the background, the chefs are cooking.']
+      reveal: `<ol class="pairs">${['The waiter is serving coffee.', 'Two workers are standing next to the shelves.',
+        'The dentist is pointing at the screen.', 'A woman is sitting in a chair.', 'The chef is wearing a white uniform.']
         .map((c) => `<li>${S(c)}</li>`).join('')}</ol>` },
-    { t: 'ex', id: 'ex3b', title: 'Exercise 3 (b). Câu kết. Look at Photos A–D. Nói 1 câu "They might be…" và 1 câu "Overall, this feels like…" cho mỗi tranh.',
+    { t: 'ex', id: 'ex3b', title: 'Exercise 3 (b). Bước 1 và Bước 4. Look at Photos A–D. Với mỗi tranh, nói 1 câu "This is a picture of…" và 1 câu "In the background, there is / there are…".',
       ungraded: true, side: SIDE_AD(), revealLabel: '💡 Xem câu gợi ý (nói xong mới mở)',
       cloze: '<ol class="pairs" type="A"><li>Photo A</li><li>Photo B</li><li>Photo C</li><li>Photo D</li></ol>',
-      reveal: `<ol class="pairs" type="A">${[['They might be friends or coworkers.', 'Overall, this feels like a relaxing morning.'],
-        ['They might be coworkers.', 'Overall, this feels like a busy workday.'], ['They might be a dentist and a patient.', 'Overall, this feels like a normal workday.'],
-        ['They might be chefs in a restaurant.', 'Overall, this feels like a busy evening.']].map(([a, b]) => `<li>${S(a)} ${S(b)}</li>`).join('')}</ol>` },
+      reveal: `<ol class="pairs" type="A">${[['This is a picture of a café.', 'In the background, there are some people.'],
+        ['This is a picture of a warehouse.', 'In the background, there are some shelves.'], ['This is a picture of a dental office.', 'In the background, there is some equipment.'],
+        ['This is a picture of a kitchen.', 'In the background, there are some other chefs.']].map(([a, b]) => `<li>${S(a)} ${S(b)}</li>`).join('')}</ol>` },
 
     // ---------------------------------------------------------------- 4
     { t: 'h1', text: '4. Khi quên từ' },
@@ -171,7 +150,7 @@ export default {
       <table class="lt"><tr><th>Cách</th><th>Ví dụ</th></tr>
         <tr><td><b>a kind of</b> + từ chung (machine, equipment, food…)</td><td>${S('There is a kind of machine on the table.')}</td></tr>
         <tr><td><b>something for</b> + V-ing</td><td>${S('She is using something for looking at small things.')}</td></tr>
-        <tr><td><b>Bỏ qua</b>, nói vật khác mình biết tên</td><td>${S('There are a few bottles on the table.')}</td></tr></table>
+        <tr><td><b>Bỏ qua</b>, nói vật khác mình biết tên</td><td>${S('There are some bottles on the table.')}</td></tr></table>
       <p><b>5 từ chung nên thuộc:</b></p>` },
     vocab('v4', V4G),
     { t: 'ex', id: 'ex4', title: 'Exercise 4. Look at Photo E. Nói 1 câu cho mỗi vật dưới đây mà KHÔNG dùng tên chính xác.',
@@ -184,25 +163,25 @@ export default {
         <li>${S('There are some small blue things on the table.')} → <b>${S('petri dish')}</b> /ˈpetri dɪʃ/</li></ol>` },
 
     // ---------------------------------------------------------------- 5
-    { t: 'h1', text: '5. Luyện khung 3 phần với tranh mới' },
-    { t: 'h2', text: 'Exercise 5. Look at Photo H. Học từ gợi ý, điền khung, rồi nói trong 30 giây.' },
+    { t: 'h1', text: '5. Luyện công thức 4 bước với tranh mới' },
+    { t: 'h2', text: 'Exercise 5. Look at Photo H. Học từ gợi ý, điền 4 bước, rồi nói trong 30 giây.' },
     vocab('v5', V5),
-    { t: 'ex', id: 'ex5', title: 'Điền khung (Photo H), rồi bấm 🎙 để nói như thi thật.', ungraded: true, clozeKind: 'note',
+    { t: 'ex', id: 'ex5', title: 'Điền 4 bước (Photo H), rồi bấm 🎙 để nói như thi thật.', ungraded: true, clozeKind: 'note',
       side: side('h', 'PHOTO H'), revealLabel: '💡 Xem bài nói gợi ý',
       cloze: frameFill([
-        [1, 'This picture shows a scene in / at [[1]].'],
-        [2, 'At the center, I notice [[2]]. She is [[3]].'],
-        [2, 'On the right side, [[4]].'],
-        [2, 'There are a few [[5]] on / next to [[6]].'],
-        [3, 'Overall, this feels like [[7]].']]),
-      reveal: `<p>${S('This picture shows a scene in a supermarket. At the center, I notice a cashier. She is helping a customer. On the right side, a woman is paying for her things. There are a few products next to the cash register. Overall, this feels like a busy day.')}</p>`,
+        [1, 'This is a picture of [[1]].'],
+        [2, 'I can see [[2]]. They are / She is [[3]].'],
+        [3, 'There is / There are [[4]].'],
+        [3, 'The cashier is wearing [[5]].'],
+        [4, 'In the background, there is / there are [[6]].']]),
+      reveal: `<p>${S('This is a picture of a supermarket. I can see two women. The cashier is helping a customer. There is a cash register on the counter. The cashier is wearing a green vest. In the background, there are some shelves.')}</p>`,
       speak: rec('🎙 Nói Photo H (45 giây chuẩn bị · 30 giây nói)', 'h', 'Photo H — Describe the picture.') },
 
     // ---------------------------------------------------------------- 6
     { t: 'h1', text: '6. TOEIC Q3–4: Describe a picture' },
     { t: 'html', html: '<p><b>Từ gợi ý</b> — đọc nhanh trước khi bấm giờ:</p>' },
     vocab('v6', V6),
-    { t: 'html', html: '<p><b>Exercise 6.</b> 45 seconds to prepare, 30 seconds to speak for each picture. Dùng khung 3 phần. Bấm 🎙 để thu âm như thi thật.</p>' },
+    { t: 'html', html: '<p><b>Exercise 6.</b> 45 seconds to prepare, 30 seconds to speak for each picture. Dùng công thức 4 bước. Bấm 🎙 để thu âm như thi thật.</p>' },
     { t: 'ex', id: 'ex6a', title: 'Question 3 · Photo I', ungraded: true,
       cloze: photoBox([['i', 'QUESTION 3 · PHOTO I']], 'big'),
       speak: rec('🎙 Thi thử Q3 (45 giây chuẩn bị · 30 giây nói)', 'i', 'Question 3 — Photo I. Describe the picture.') },
@@ -216,13 +195,13 @@ export default {
     title: 'Lesson 5 — Homework',
     blocks: [
       { t: 'html', html: `<p>Bài về nhà có 4 phần, làm theo thứ tự: <b>A. Từ vựng → B. Khi quên từ → C. Tả tranh mới → D. Làm lại và tự kiểm tra</b>.
-        Phần C đi từ dễ đến khó: viết từng câu → điền khung 3 phần rồi nói → nói như thi thật.</p>
+        Phần C đi từ dễ đến khó: viết từng câu → điền công thức 4 bước rồi nói → nói như thi thật.</p>
         <p class="muted">Câu trả lời mẫu hiện ra sau khi em nộp bài.</p>` },
 
       { t: 'h2', text: 'A. Từ vựng', for: ['hv1', 'hw2', 'hw3a', 'hv3', 'hw3b'] },
-      vocab('hv1', [...VERBS.map(([, w, ipa]) => [w, ipa]), ...V4, ...V2, ...V3A, ...V3B],
+      vocab('hv1', [...VERBS.map(([, w, ipa]) => [w, ipa]), ...V4, ...V2, ...V3],
         'HW 1. Viết nghĩa tiếng Việt cho các từ ở mục 1, 2 và 3 (bấm ✓ Kiểm tra nghĩa để xem đúng chưa). Đọc to mỗi từ 3 lần theo IPA.'),
-      { t: 'html', for: ['hv1'], html: `<div class="rule"><b>Học thuộc 4 mẫu câu:</b> ${S('This picture shows a scene in…')} · ${S('At the center, I notice…')} · ${S('In the background, I can see…')} · ${S('Overall, this feels like…')}</div>` },
+      { t: 'html', for: ['hv1'], html: `<div class="rule"><b>Học thuộc 4 mẫu câu:</b> ${S('This is a picture of…')} · ${S('I can see… They are…')} · ${S('There is / There are…')} · ${S('In the background, there is / there are…')}</div>` },
       { t: 'ex', id: 'hw2', title: 'HW 2. Complete the sentences with words from the box.',
         box: ['serving', 'holding', 'typing', 'standing', 'wearing', 'carrying', 'pointing', 'talking'],
         items: blanks([
@@ -262,23 +241,22 @@ export default {
       { t: 'ex', id: 'hw5', title: 'Picture K1 · hoàn thành câu cho người A–D', ungraded: true, clozeKind: 'note',
         side: side('k1', 'PICTURE K1'),
         cloze: `<ol class="frame-fill" type="A">
-          <li>At the center, I notice a barista. He is [[a]].</li>
-          <li>In the foreground, a woman is [[b]].</li>
-          <li>On the left side, a man is [[c]].</li>
-          <li>Next to him, a woman is [[d]].</li></ol>
-          <p class="muted">Viết xong, thêm câu mở đầu "This picture shows a scene in a café." và câu kết "Overall, this feels like…", rồi nói lại cả đoạn.</p>`,
+          <li>I can see a barista. He is [[a]].</li>
+          <li>A woman is [[b]].</li>
+          <li>A man is [[c]].</li>
+          <li>A woman is [[d]].</li></ol>
+          <p class="muted">Sau khi viết xong, nói cả đoạn theo 4 bước: This is a picture of a café. → I can see… (chọn 2 người) → There is / There are… → In the background, there is / there are…</p>`,
         speak: rec('🎙 Nói cả đoạn Picture K1', 'k1', 'HW 5 — Picture K1. Describe the picture.') },
 
-      { t: 'html', for: ['hv6', 'hw6'], html: '<h3>HW 6. Bước 2 – Điền khung 3 phần rồi nói</h3><p>Look at Picture K2. Write the sentences, then record 30 seconds.</p>' },
+      { t: 'html', for: ['hv6', 'hw6'], html: '<h3>HW 6. Bước 2 – Điền công thức 4 bước rồi nói</h3><p>Look at Picture K2. Write the sentences, then record 30 seconds.</p>' },
       vocab('hv6', H6),
-      { t: 'ex', id: 'hw6', title: 'Picture K2 · điền khung 3 phần', ungraded: true, clozeKind: 'note',
+      { t: 'ex', id: 'hw6', title: 'Picture K2 · điền công thức 4 bước', ungraded: true, clozeKind: 'note',
         side: side('k2', 'PICTURE K2'),
         cloze: frameFill([
-          [1, 'This picture shows a scene in [[p1]].'],
-          [2, 'At the center, I notice [[p2]]. She is [[p3]].'],
-          [2, 'On the left side, [[p4]].'],
-          [2, 'In the background, I can see [[p5]].'],
-          [3, 'They might be [[p6]]. Overall, this feels like [[p7]].']]),
+          [1, 'This is a picture of [[p1]].'],
+          [2, 'I can see [[p2]]. A woman is [[p3]].'],
+          [3, 'There is / There are [[p4]].'],
+          [4, 'In the background, there is / there are [[p5]].']]),
         speak: rec('🎙 Thu âm Picture K2 (45 giây chuẩn bị · 30 giây nói)', 'k2', 'HW 6 — Picture K2. Describe the picture.') },
 
       { t: 'html', for: ['hv7', 'hw7a', 'hw7b'], html: '<h3>HW 7. Bước 3 – Thi thử Q3 và Q4</h3><p>Learn the words first. Then 45 seconds to prepare, 30 seconds to record for each picture. Không viết gì.</p>' },
@@ -291,7 +269,7 @@ export default {
         speak: rec('🎙 Thi thử Q4 · K4', 'k4', 'HW 7 — Question 4, Picture K4. Describe the picture.') },
 
       { t: 'h2', text: 'D. Làm lại và tự kiểm tra', for: ['hw8a', 'hw8b', 'hw9'] },
-      { t: 'html', for: ['hw8a', 'hw8b'], html: '<h3>HW 8. Làm lại Q3 và Q4 của Exercise 6 theo khung 3 phần</h3><p>Thu âm lại mỗi tranh 30 giây.</p>' },
+      { t: 'html', for: ['hw8a', 'hw8b'], html: '<h3>HW 8. Làm lại Q3 và Q4 của Exercise 6 theo công thức 4 bước</h3><p>Thu âm lại mỗi tranh 30 giây.</p>' },
       { t: 'ex', id: 'hw8a', title: 'Photo I (Q3)', ungraded: true,
         cloze: photoBox([['i', 'PHOTO I']], 'big'),
         speak: rec('🎙 Thu âm lại Photo I', 'i', 'HW 8 — Photo I (Q3). Describe the picture.') },
@@ -301,14 +279,14 @@ export default {
       { t: 'ex', id: 'hw9', title: 'HW 9. Nghe lại các bản thu và tự kiểm tra (chọn Có hoặc Chưa).', ungraded: true,
         options: ['Có', 'Chưa'], clozeKind: 'select',
         cloze: `<div class="table-wrap"><table class="lt selfcheck"><tr><th></th><th>K2</th><th>K3</th><th>K4</th><th>I</th><th>G</th></tr>${[
-          '① Có câu mở đầu This picture shows a scene in…', '② Có At the center, I notice… + is/are + V-ing',
-          '② Có thêm 1 vị trí: left / right side / background', '③ Có câu kết Overall, this feels like…', 'Không im lặng lâu, nói gần đủ 30 giây',
+          'Bước 1: This is a picture of…', 'Bước 2: I can see… + is/are + V-ing',
+          'Bước 3: There is / There are… hoặc wearing…', 'Bước 4: In the background, there is / there are…', 'Không im lặng lâu, nói gần đủ 30 giây',
         ].map((r, i) => `<tr><td>${r}</td>${['k2', 'k3', 'k4', 'i', 'g'].map((c) => `<td>[[${c}${i + 1}]]</td>`).join('')}</tr>`).join('')}</table></div>` },
 
       // ---------- Câu trả lời mẫu (chỉ hiện sau khi nộp bài)
       { t: 'html', afterSubmit: true, html: `
         <h2>Câu trả lời mẫu</h2>
-        <p class="muted"><i>Câu của em không cần giống hệt mẫu: chỉ cần đúng tranh, đúng is/are + V-ing và đủ 4 câu. Mỗi tranh có 2 cách, cả hai đều theo khung 3 phần (đủ 3 điểm). Bấm vào câu để nghe.</i></p>
+        <p class="muted"><i>Câu của em không cần giống hệt mẫu: chỉ cần đúng tranh, đúng is/are + V-ing và đủ 4 câu. Mỗi tranh có 2 cách, cả hai đều theo công thức 4 bước (đủ 3 điểm). Bấm vào câu để nghe.</i></p>
         <h3>HW 4 · Khi quên từ</h3>
         <table class="lt"><tr><th>Vật</th><th>Câu mẫu</th><th>Tên đúng</th></tr>
           <tr><td>1</td><td>${S("It's a small tool for putting papers together.")}</td><td>${S('stapler')}</td></tr>
@@ -318,23 +296,23 @@ export default {
         <h3>HW 5 · Picture K1</h3>
         <table class="lt"><tr><th>Người</th><th>Câu mẫu (chọn 1)</th></tr>
           <tr><td>A</td><td>${S('He is giving a cup of coffee to a customer.')} / ${S('He is working behind the counter.')}</td></tr>
-          <tr><td>B</td><td>…a woman is ${S('taking her coffee', 'a woman is taking her coffee')}. / …a woman is ${S('standing at the counter', 'a woman is standing at the counter')}.</td></tr>
-          <tr><td>C</td><td>…a man is ${S('typing on a laptop', 'a man is typing on a laptop')}. / …a man is ${S('using a laptop', 'a man is using a laptop')}.</td></tr>
-          <tr><td>D</td><td>…a woman is ${S('holding a cup', 'a woman is holding a cup')}. / …a woman is ${S('drinking coffee', 'a woman is drinking coffee')}.</td></tr></table>
-        ${sample('Cả đoạn (mẫu):', 'This picture shows a scene in a café. At the center, I notice a barista. He is giving a cup of coffee to a customer. On the left side, a man is typing on a laptop. In the background, I can see a big menu. Overall, this feels like a calm afternoon.')}
+          <tr><td>B</td><td>${S('A woman is taking her coffee.')} / ${S('A woman is standing at the counter.')}</td></tr>
+          <tr><td>C</td><td>${S('A man is typing on a laptop.')} / ${S('A man is using a laptop.')}</td></tr>
+          <tr><td>D</td><td>${S('A woman is holding a cup.')} / ${S('A woman is drinking coffee.')}</td></tr></table>
+        ${sample('Cả đoạn (mẫu):', 'This is a picture of a café. I can see a barista and some customers. The barista is giving a cup of coffee to a woman. A man is typing on a laptop. There are some tables and chairs. In the background, there is a big menu.')}
         <h3>HW 6 · Picture K2</h3>
-        ${sample('Cách 1:', 'This picture shows a scene in an office. At the center, I notice a woman. She is pointing at a chart. On the left side, two men are sitting at a table. They might be coworkers. Overall, this feels like a busy workday.')}
-        ${sample('Cách 2:', 'It looks like this is a picture of a meeting. At the center, I notice a woman in a red top. She is giving a presentation. On the left side, two men are listening to her. In the background, I can see a clock on the wall. Overall, this feels like a busy workday.')}
+        ${sample('Cách 1:', 'This is a picture of an office. I can see three people. A woman is pointing at a chart. Two men are sitting at a table. There is a laptop on the table. In the background, there is a clock on the wall.')}
+        ${sample('Cách 2:', 'This is a meeting room. I can see a woman and two men. The woman is giving a presentation. The men are listening to her. She is wearing a red top. In the background, there is a whiteboard.')}
         <h3>HW 7 · Picture K3 và K4</h3>
-        ${sample('K3 · Cách 1:', 'This picture shows a scene in a park. At the center, I notice a woman. She is running on the path. On the left side, an old man is sitting on a bench. On the right side, a man is walking with a dog. Overall, this feels like a calm afternoon.')}
-        ${sample('K3 · Cách 2:', 'This photo seems to have been taken outdoors. In the foreground, I notice a woman in a red cap. She is jogging. On the left side, an old man is reading a newspaper. In the background, I can see some big trees. It seems like everyone is enjoying the moment.')}
-        ${sample('K4 · Cách 1:', 'This picture shows a scene at a bus stop. At the center, I notice three people. They are waiting for the bus. On the left side, a yellow bus is coming. In the background, I can see some tall buildings. Overall, this feels like a busy workday.')}
-        ${sample('K4 · Cách 2:', 'This photo seems to have been taken outdoors, on a city street. At the center, I notice a woman. She is looking at her phone. On the right side, a young man is wearing a backpack. They might be office workers or students. Overall, this feels like a busy morning.')}
+        ${sample('K3 · Cách 1:', 'This is a picture of a park. I can see three people and a dog. A woman is running. An old man is sitting on a bench. There are two big trees. In the background, there is a man with a dog.')}
+        ${sample('K3 · Cách 2:', 'This is a park. I can see an old man. He is reading a newspaper on a bench. A woman is jogging on the path. She is wearing a red cap. In the background, there are some trees.')}
+        ${sample('K4 · Cách 1:', 'This is a picture of a city street. I can see three people. They are waiting for the bus. There is a yellow bus on the street. One woman is looking at her phone. In the background, there are some tall buildings.')}
+        ${sample('K4 · Cách 2:', 'This is a bus stop. I can see two men and a woman. They are standing near the bus stop. One man is holding a bag. A young man is wearing a backpack. In the background, there are some buildings.')}
         <h3>HW 8 · Photo I và Photo G</h3>
-        ${sample('I · Cách 1:', 'This picture shows a scene on a street. At the center, I notice a food truck. A woman is buying food. On the left side, a man is walking on the street. Overall, this feels like a calm afternoon.')}
-        ${sample('I · Cách 2:', 'It looks like this is a picture of a food truck. At the center, I notice a woman in a yellow sweater. She is talking to a man in the truck. On the left side, a man is walking near the truck. They might be customers. Overall, this feels like a relaxing weekend.')}
-        ${sample('G · Cách 1:', 'This photo seems to have been taken indoors. At the center, I notice a woman. She is painting a picture. She is holding a brush. Overall, this feels like a quiet evening.')}
-        ${sample('G · Cách 2:', 'It looks like this is a picture of an artist at work. In the foreground, I notice a woman. She is painting on a big board. In the background, I can see a lamp. Overall, this feels like a calm evening.')}` },
+        ${sample('I · Cách 1:', 'This is a picture of a street. I can see a food truck. A woman is buying food. There is a man in the food truck. In the background, there are some buildings.')}
+        ${sample('I · Cách 2:', 'This is a city street. I can see two men and a woman. The woman is talking to the man in the truck. She is wearing a yellow sweater. A man is walking near the truck.')}
+        ${sample('G · Cách 1:', 'This is a picture of a room. I can see a woman. She is painting a picture. She is holding a brush. There is a big board in front of her.')}
+        ${sample('G · Cách 2:', 'This is an art studio. I can see an artist. She is painting on a big board. She is wearing a light shirt. In the background, there is a lamp.')}` },
     ],
   },
 };

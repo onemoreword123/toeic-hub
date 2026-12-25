@@ -494,3 +494,7 @@ table.students td { vertical-align: middle; }
 h3.part { padding: .3rem .7rem; border-radius: 0 10px 10px 0; background: #fbfdfb; margin-top: 1.2rem; }
 h3.part.p1 { border-left: 5px solid #5ccf86; } h3.part.p2 { border-left: 5px solid #8fd3f4; } h3.part.p3 { border-left: 5px solid #ff9eb5; }
 .frame-fill li.p1 .tag { background: #e6f8ed; } .frame-fill li.p2 .tag { background: #e5f6fd; } .frame-fill li.p3 .tag { background: #ffe8ee; }
+.frame4 .p4 td:first-child, .three .p4 { border-left: 5px solid #c9b6f2; }
+.frame-fill li.p4 .tag { background: #f1ebff; }
+.frame4 td:first-child { white-space: nowrap; }
+.frame-fill li.p1, .frame-fill li.p2, .frame-fill li.p3, .frame-fill li.p4 { list-style: none; margin-left: -1.3rem; }
