@@ -5,6 +5,7 @@ export const LESSONS = [
   { id: 'lesson-03', title: 'Lesson 3', skill: 'speaking', subtitle: 'Read a text aloud (Q1–2) · Đọc tự nhiên: ngắt theo cụm, xuống giọng, đọc đúng số', load: () => import('./lesson-03.js') },
   { id: 'lesson-04', title: 'Lesson 4', skill: 'writing', subtitle: 'Write a sentence based on a picture (Q1–5) · Giới từ chỉ vị trí · Danh từ số nhiều · There is / There are', load: () => import('./lesson-04.js') },
   { id: 'lesson-05', title: 'Lesson 5', skill: 'speaking', subtitle: 'Describe a picture (Q3–4) · Công thức 4 bước có vị trí · Học từ mới trên tranh', load: () => import('./lesson-05.js') },
+  { id: 'lesson-06', title: 'Lesson 6', skill: 'writing', hidden: true, subtitle: 'Write a sentence based on a picture (Q1–5) · Từ nối, is/are + V3, has/looks/sells/says · Tự kiểm lỗi', load: () => import('./lesson-06.js') },
   // hidden: true → mặc định ẩn với học sinh; giáo viên bấm 🔓 Mở bài trên site để mở
 ];
 
