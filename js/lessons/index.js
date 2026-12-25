@@ -5,9 +5,28 @@ export const LESSONS = [
   { id: 'lesson-03', title: 'Lesson 3', skill: 'speaking', subtitle: 'Read a text aloud (Q1–2) · Đọc tự nhiên: ngắt theo cụm, xuống giọng, đọc đúng số', load: () => import('./lesson-03.js') },
   { id: 'lesson-04', title: 'Lesson 4', skill: 'writing', subtitle: 'Write a sentence based on a picture (Q1–5) · Giới từ chỉ vị trí · Danh từ số nhiều · There is / There are', load: () => import('./lesson-04.js') },
   { id: 'lesson-05', title: 'Lesson 5', skill: 'speaking', subtitle: 'Describe a picture (Q3–4) · Công thức 4 bước · Luyện 8 tranh, học từ mới trên tranh', load: () => import('./lesson-05.js') },
-  // hidden: true → chỉ giáo viên thấy; xoá dòng hidden khi muốn mở cho học sinh
+  // hidden: true → mặc định ẩn với học sinh; giáo viên bấm 🔓 Mở bài trên site để mở
   { id: 'lesson-06', title: 'Lesson 6', skill: 'writing', hidden: true, subtitle: 'Write a sentence based on a picture (Q1–5) · Nối 2 ý: and, but, so, because', load: () => import('./lesson-06.js') },
 ];
+
+// ---- Mở / ẩn bài với học sinh (giáo viên bấm trên site, lưu ở bảng lesson_visibility)
+let vis = null;
+export async function loadVisibility(force = false) {
+  if (!vis || force) {
+    const { sb } = await import('../lib.js');
+    const { data } = await sb.from('lesson_visibility').select('lesson_id,visible');
+    vis = Object.fromEntries((data || []).map((r) => [r.lesson_id, r.visible]));
+  }
+  return vis;
+}
+// Bài mở cho học sinh? Chưa bấm gì thì theo mặc định trong danh sách (hidden: true = ẩn)
+export const isOpen = (meta) => (vis && meta && meta.id in vis ? vis[meta.id] : !meta?.hidden);
+export async function setVisible(id, visible) {
+  const { sb } = await import('../lib.js');
+  const { error } = await sb.from('lesson_visibility').upsert({ lesson_id: id, visible, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  (vis ||= {})[id] = visible;
+}
 
 const cache = {};
 export async function loadLesson(id) {

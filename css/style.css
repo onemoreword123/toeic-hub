@@ -514,3 +514,4 @@ b.pat, b.pat .say { color: #d62e4a; font-weight: 800; }
 /* Lesson 6 */
 .bad-ex { color: #b42d45; text-decoration: line-through; text-decoration-color: #e5566f88; }
 ul.samples { margin: .2rem 0; padding-left: 1.1rem; }
+.vis-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }

@@ -1,6 +1,6 @@
 import { sb, q, sid, isTeacher, currentStudent, esc, fmtDate, dueLabel, SKILL,
   loadActivity, activityStrip } from '../lib.js';
-import { LESSONS } from '../lessons/index.js';
+import { LESSONS, loadVisibility, isOpen } from '../lessons/index.js';
 
 export default async function dashboard(main) {
   const id = sid();
@@ -17,7 +17,8 @@ export default async function dashboard(main) {
       .order('updated_at', { ascending: false }).limit(1)),
     sb.from('lesson_memos').select('id', { count: 'exact', head: true }).eq('student_id', id).then((r) => r.count || 0),
   ]);
-  const shown = LESSONS.filter((l) => !l.hidden || isTeacher());
+  await loadVisibility();
+  const shown = LESSONS.filter((l) => isOpen(l) || isTeacher());
   const cur = shown.find((l) => l.id === lastProg[0]?.lesson_id) || shown[shown.length - 1];
 
   const todo = hw.filter((h) => h.status === 'assigned');

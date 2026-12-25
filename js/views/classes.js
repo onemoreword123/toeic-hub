@@ -1,5 +1,5 @@
 import { sb, q, sid, isTeacher, esc, fmtDate, toast, onLeave, $, STATUS, dueLabel, sendHomeworkMail, mailedLabel } from '../lib.js';
-import { LESSONS, loadLesson } from '../lessons/index.js';
+import { LESSONS, loadLesson, loadVisibility, isOpen, setVisible } from '../lessons/index.js';
 import { renderBlocks, bindExercises, readAnswers, fillAnswers, applyResults, isGraded, exercisesOf } from '../exercise.js';
 import { openSpeaking } from './speaking.js';
 import { mountMemo, memoHtml, authorTag } from '../memo.js';
@@ -17,8 +17,9 @@ async function list(main) {
     q(sb.from('homework').select('id,lesson_id,status,score,auto_total,due_date').eq('student_id', sid()).not('lesson_id', 'is', null)),
     q(sb.from('lesson_memos').select('lesson_id').eq('student_id', sid())),
   ]);
-  // Bài có hidden: true chỉ giáo viên thấy (chưa mở cho học sinh)
-  const metas = LESSONS.filter((m) => !m.hidden || isTeacher());
+  // Bài chưa mở chỉ giáo viên thấy
+  await loadVisibility(true);
+  const metas = LESSONS.filter((m) => isOpen(m) || isTeacher());
   const lessons = await Promise.all(metas.map((m) => loadLesson(m.id)));
 
   main.innerHTML = `
@@ -39,7 +40,8 @@ async function list(main) {
         const nNotes = memos.filter((m) => m.lesson_id === L.id).length;
         const h = hw.filter((x) => x.lesson_id === L.id).sort((a, b) => (b.due_date || '').localeCompare(a.due_date || ''))[0];
         return `<a class="card lesson-card" href="#/lessons/${L.id}">
-          <div class="lesson-num">🌱 ${esc(L.title)}${metas.find((m) => m.id === L.id)?.hidden ? ' <span class="tag orange">🔒 Chưa mở cho học sinh</span>' : ''}</div>
+          <div class="lesson-num">🌱 ${esc(L.title)}</div>
+          ${isTeacher() ? visToggle(L.id) : ''}
           <div class="lesson-sub">${esc(L.subtitle)}</div>
           <div class="progress"><span style="width:${exs.length ? Math.round((done / exs.length) * 100) : 0}%"></span></div>
           <div class="muted small">${done}/${exs.length} bài tập đã kiểm tra · ${nNotes} memo</div>
@@ -49,12 +51,33 @@ async function list(main) {
       }).join('')}
     </div>` : '';
     }).join('')}`;
+  bindVis(main, () => list(main));
+}
+
+// Nút mở / ẩn bài với học sinh (chỉ giáo viên)
+function visToggle(id) {
+  const open = isOpen(LESSONS.find((m) => m.id === id));
+  return `<div class="vis-row">${open
+    ? '<span class="tag green">👁 Học sinh thấy</span><button class="small ghost" data-vis="' + id + '" data-to="0">🔒 Ẩn bài</button>'
+    : '<span class="tag orange">🔒 Chưa mở cho học sinh</span><button class="small" data-vis="' + id + '" data-to="1">🔓 Mở bài</button>'}</div>`;
+}
+function bindVis(root, rerender) {
+  root.querySelectorAll('[data-vis]').forEach((b) => (b.onclick = async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.vis; const to = b.dataset.to === '1';
+    const title = LESSONS.find((m) => m.id === id)?.title || id;
+    if (!confirm(to ? `Mở ${title} cho học sinh? Học sinh sẽ thấy bài này ngay.` : `Ẩn ${title} với học sinh?`)) return;
+    b.disabled = true;
+    try { await setVisible(id, to); toast(to ? `🔓 Đã mở ${title} cho học sinh` : `🔒 Đã ẩn ${title}`); rerender(); }
+    catch (err) { b.disabled = false; toast('Không lưu được: ' + (err.message || err), 'err'); }
+  }));
 }
 
 // ------------------------------------------------------------------ 1 bài học
 async function lesson(main, id, focusEx) {
   const L = await loadLesson(id);
-  const hidden = LESSONS.find((m) => m.id === id)?.hidden;
+  await loadVisibility(true);
+  const hidden = !isOpen(LESSONS.find((m) => m.id === id));
   if (!L || (hidden && !isTeacher())) { main.innerHTML = '<div class="card">Không tìm thấy bài học.</div>'; return; }
   const student = sid();
   const speakPrompts = exercisesOf(L.blocks).filter((e) => e.speak).map((e) => e.speak.prompt);
@@ -73,12 +96,13 @@ async function lesson(main, id, focusEx) {
   main.innerHTML = `
     <p><a href="#/lessons">← Tất cả bài học</a></p>
     <div class="lesson-head">
-      <div><h1>🌳 ${esc(L.title)}</h1><p class="muted">${esc(L.subtitle)}</p></div>
+      <div><h1>🌳 ${esc(L.title)}</h1><p class="muted">${esc(L.subtitle)}</p>${isTeacher() ? visToggle(id) : ''}</div>
       <span class="live muted small" id="live" title="Câu trả lời và ghi chú cập nhật trực tiếp giữa giáo viên và học sinh">○ Đang kết nối…</span>
     </div>
     <div class="lesson" id="lessonBody">${renderBlocks(L.blocks, { mode: 'class' })}</div>
     ${L.homework ? homeworkSection(L, hw) : ''}`;
 
+  bindVis(main, () => lesson(main, id, focusEx));
   const body = $('#lessonBody');
   const exEl = (ex) => body.querySelector(`[data-ex="${CSS.escape(ex)}"]`);
   const paint = (ex) => {
