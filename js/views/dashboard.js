@@ -17,7 +17,8 @@ export default async function dashboard(main) {
       .order('updated_at', { ascending: false }).limit(1)),
     sb.from('lesson_memos').select('id', { count: 'exact', head: true }).eq('student_id', id).then((r) => r.count || 0),
   ]);
-  const cur = LESSONS.find((l) => l.id === lastProg[0]?.lesson_id) || LESSONS[LESSONS.length - 1];
+  const shown = LESSONS.filter((l) => !l.hidden || isTeacher());
+  const cur = shown.find((l) => l.id === lastProg[0]?.lesson_id) || shown[shown.length - 1];
 
   const todo = hw.filter((h) => h.status === 'assigned');
   const drafts = writings.filter((w) => w.status === 'draft');

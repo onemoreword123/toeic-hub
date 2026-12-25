@@ -511,3 +511,6 @@ h3.part.p1 { border-left: 5px solid #5ccf86; } h3.part.p2 { border-left: 5px sol
 .place-grid img.zoom { position: fixed; inset: 5vh 5vw; width: 90vw; height: 90vh; object-fit: contain; aspect-ratio: auto; z-index: 50; background: #000c; border-radius: 0; cursor: zoom-out; }
 .place-grid figcaption .muted { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 b.pat, b.pat .say { color: #d62e4a; font-weight: 800; }
+/* Lesson 6 */
+.bad-ex { color: #b42d45; text-decoration: line-through; text-decoration-color: #e5566f88; }
+ul.samples { margin: .2rem 0; padding-left: 1.1rem; }

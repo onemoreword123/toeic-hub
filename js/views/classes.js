@@ -17,7 +17,9 @@ async function list(main) {
     q(sb.from('homework').select('id,lesson_id,status,score,auto_total,due_date').eq('student_id', sid()).not('lesson_id', 'is', null)),
     q(sb.from('lesson_memos').select('lesson_id').eq('student_id', sid())),
   ]);
-  const lessons = await Promise.all(LESSONS.map((m) => loadLesson(m.id)));
+  // Bài có hidden: true chỉ giáo viên thấy (chưa mở cho học sinh)
+  const metas = LESSONS.filter((m) => !m.hidden || isTeacher());
+  const lessons = await Promise.all(metas.map((m) => loadLesson(m.id)));
 
   main.innerHTML = `
     <h1>Bài học</h1>
@@ -27,7 +29,7 @@ async function list(main) {
       <a class="btn ghost" href="#/log">🗓 Nhật ký buổi học</a>
     </div>
     ${[['speaking', '🎙 Speaking'], ['writing', '✍️ Writing']].map(([sk, label]) => {
-      const group = lessons.filter((L, i) => (LESSONS[i].skill || 'speaking') === sk);
+      const group = lessons.filter((L, i) => (metas[i].skill || 'speaking') === sk);
       return group.length ? `<h2 class="skill-h" id="${sk}">${label}</h2>
     <div class="lesson-grid">
       ${group.map((L) => {
@@ -37,7 +39,7 @@ async function list(main) {
         const nNotes = memos.filter((m) => m.lesson_id === L.id).length;
         const h = hw.filter((x) => x.lesson_id === L.id).sort((a, b) => (b.due_date || '').localeCompare(a.due_date || ''))[0];
         return `<a class="card lesson-card" href="#/lessons/${L.id}">
-          <div class="lesson-num">🌱 ${esc(L.title)}</div>
+          <div class="lesson-num">🌱 ${esc(L.title)}${metas.find((m) => m.id === L.id)?.hidden ? ' <span class="tag orange">🔒 Chưa mở cho học sinh</span>' : ''}</div>
           <div class="lesson-sub">${esc(L.subtitle)}</div>
           <div class="progress"><span style="width:${exs.length ? Math.round((done / exs.length) * 100) : 0}%"></span></div>
           <div class="muted small">${done}/${exs.length} bài tập đã kiểm tra · ${nNotes} memo</div>
@@ -52,7 +54,8 @@ async function list(main) {
 // ------------------------------------------------------------------ 1 bài học
 async function lesson(main, id, focusEx) {
   const L = await loadLesson(id);
-  if (!L) { main.innerHTML = '<div class="card">Không tìm thấy bài học.</div>'; return; }
+  const hidden = LESSONS.find((m) => m.id === id)?.hidden;
+  if (!L || (hidden && !isTeacher())) { main.innerHTML = '<div class="card">Không tìm thấy bài học.</div>'; return; }
   const student = sid();
   const speakPrompts = exercisesOf(L.blocks).filter((e) => e.speak).map((e) => e.speak.prompt);
   const [rows, hw, speaks] = await Promise.all([
