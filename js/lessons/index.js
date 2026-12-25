@@ -7,6 +7,7 @@ export const LESSONS = [
   { id: 'lesson-05', title: 'Lesson 5', skill: 'speaking', subtitle: 'Describe a picture (Q3–4) · Công thức 4 bước · Luyện 8 tranh, học từ mới trên tranh', load: () => import('./lesson-05.js') },
   // hidden: true → mặc định ẩn với học sinh; giáo viên bấm 🔓 Mở bài trên site để mở
   { id: 'lesson-06', title: 'Lesson 6', skill: 'writing', hidden: true, subtitle: 'Write a sentence based on a picture (Q1–5) · Nối 2 ý: and, but, so, because', load: () => import('./lesson-06.js') },
+  { id: 'lesson-07', title: 'Lesson 7', skill: 'speaking', hidden: true, subtitle: 'Describe a picture (Q3–4) · Vị trí trong tranh: bên trái, ở giữa, bên phải, phía sau', load: () => import('./lesson-07.js') },
 ];
 
 // ---- Mở / ẩn bài với học sinh (giáo viên bấm trên site, lưu ở bảng lesson_visibility)
