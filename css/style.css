@@ -510,3 +510,4 @@ h3.part.p1 { border-left: 5px solid #5ccf86; } h3.part.p2 { border-left: 5px sol
 .place-grid input.note-in { width: 100%; margin-top: .25rem; }
 .place-grid img.zoom { position: fixed; inset: 5vh 5vw; width: 90vw; height: 90vh; object-fit: contain; aspect-ratio: auto; z-index: 50; background: #000c; border-radius: 0; cursor: zoom-out; }
 .place-grid figcaption .muted { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+b.pat, b.pat .say { color: #d62e4a; font-weight: 800; }

@@ -108,10 +108,10 @@ export default {
     { t: 'html', html: `<p>Dùng công thức này cho mọi tranh. Mỗi bước có mẫu câu cố định, chỉ cần thay từ. Mỗi câu ngắn (5–8 từ), nói chậm, rõ.</p>
       <div class="ex-split"><aside class="ex-side">${side('s', 'SAMPLE')}</aside><div class="ex-main">
       <table class="lt frame4"><tr><th>Bước</th><th>Mẫu câu</th><th>Ví dụ (tranh Sample)</th></tr>
-        <tr class="p1"><td><b>1. Opening</b><br><span class="muted">Ở đâu?</span></td><td>Cách A: ${S('This is a picture of')} a / an + nơi chốn.<br>Cách B (ngắn hơn): ${S('This is')} a / an + nơi chốn.</td><td>${S('This is a picture of a classroom.')} / ${S('This is a classroom.')}</td></tr>
-        <tr class="p2"><td><b>2. Main action</b><br><span class="muted">Ai? Đang làm gì?</span></td><td>${S('I can see')} + người. They are / He is / She is + V-ing.<br>(Hoặc nói thẳng: người + is / are + V-ing.)</td><td>${S('I can see two students. They are doing an experiment.')} / ${S('Two students are doing an experiment.')}</td></tr>
-        <tr class="p3"><td><b>3. Details</b><br><span class="muted">Đồ vật, trang phục</span></td><td>${S('There is')} / ${S('There are')} + đồ vật + giới từ.<br>He / She ${S('is wearing')} + trang phục.</td><td>${S('There are some bottles on the table.')} ${S('One student is wearing safety glasses.')}</td></tr>
-        <tr class="p4"><td><b>4. Location</b><br><span class="muted">Phía sau có gì?</span></td><td>${S('In the background, there is')} + a / an + 1 người / vật.<br>${S('In the background, there are')} + some / two… + nhiều người / vật.</td><td>${S('In the background, there are some other students.')}</td></tr></table>
+        <tr class="p1"><td><b>1. Opening</b><br><span class="muted">Ở đâu?</span></td><td>Cách A: <b class="pat">${S('This is a picture of')} a / an</b> + nơi chốn.<br>Cách B (ngắn hơn): <b class="pat">${S('This is')} a / an</b> + nơi chốn.</td><td>${S('This is a picture of a classroom.')} / ${S('This is a classroom.')}</td></tr>
+        <tr class="p2"><td><b>2. Main action</b><br><span class="muted">Ai? Đang làm gì?</span></td><td><b class="pat">${S('I can see')}</b> + người. <b class="pat">They are / He is / She is</b> + V-ing.<br>(Hoặc nói thẳng: người + <b class="pat">is / are</b> + V-ing.)</td><td>${S('I can see two students. They are doing an experiment.')} / ${S('Two students are doing an experiment.')}</td></tr>
+        <tr class="p3"><td><b>3. Details</b><br><span class="muted">Đồ vật, trang phục</span></td><td><b class="pat">${S('There is')} / ${S('There are')}</b> + đồ vật + giới từ.<br><b class="pat">He / She ${S('is wearing')}</b> + trang phục.</td><td>${S('There are some bottles on the table.')} ${S('One student is wearing safety glasses.')}</td></tr>
+        <tr class="p4"><td><b>4. Location</b><br><span class="muted">Phía sau có gì?</span></td><td><b class="pat">${S('In the background, there is')}</b> + a / an + 1 người / vật.<br><b class="pat">${S('In the background, there are')}</b> + some / two… + nhiều người / vật.</td><td>${S('In the background, there are some other students.')}</td></tr></table>
       </div></div>` },
     { t: 'html', html: `
       <p class="muted"><b>Bước 1:</b> chọn 1 trong 2 cách, cả hai đều đúng và đủ điểm. Nhớ <b>a / an</b>: a classroom, a park, an office.
@@ -202,8 +202,7 @@ export default {
         'This is an art studio. I can see an artist. She is painting on a big board. She is wearing a light shirt. In the background, there is a lamp.') },
 
     // ---------------------------------------------------------------- luyện thêm
-    { t: 'h1', text: 'Luyện thêm (nếu còn thời gian): Tranh 9–13' },
-    { t: 'html', html: '<p>Làm nếu còn thời gian trên lớp. <b>Tranh nào chưa làm kịp thì làm ở nhà</b> (phần Homework cũng có Tranh 9–13).</p>' },
+    { t: 'h1', text: 'Luyện thêm: Tranh 9–13' },
     ...more('tranh', true),
   ],
 
