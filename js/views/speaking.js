@@ -1,6 +1,7 @@
 import { sb, q, sid, isTeacher, esc, nl2br, fmtDate, STATUS, toast, fmtDuration,
   onLeave, runLeave, $, $$ } from '../lib.js';
 import { TASKS, randomPrompt } from '../speaking-prompts.js';
+import { renderPromptQA, QA_LINE, playQA } from '../qa.js';
 
 const BUCKET = 'speaking';
 const MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
@@ -127,7 +128,9 @@ async function list(main) {
 // ------------------------------------------------------------------ 1 bài nói
 async function attempt(main, id) {
   const s = await q(sb.from('speakings').select('*').eq('id', id).single());
-  const task = TASKS[s.task_type];
+  // đề có câu hỏi nghe "[Q5 · 15s] …" → thời gian nói theo câu hỏi
+  const qaSec = String(s.prompt).split('\n').map((l) => l.match(QA_LINE)).find(Boolean);
+  const task = qaSec ? { ...TASKS[s.task_type], speak: +qaSec[2] } : TASKS[s.task_type];
   const [imgUrl, audioUrl] = await Promise.all([signedUrl(s.image_path), signedUrl(s.audio_path)]);
   // bài chưa nộp → mở máy ghi âm (giáo viên cũng ghi âm hộ được trong buổi học)
   const editable = s.status === 'draft';
@@ -138,7 +141,7 @@ async function attempt(main, id) {
     <div class="card prompt">
       <div class="muted small">Đề bài${s.assigned_by_teacher ? ' (giáo viên giao)' : ''}</div>
       ${imgUrl ? `<img class="prompt-img" src="${esc(imgUrl)}" alt="Ảnh đề">` : ''}
-      <div class="speak-text">${nl2br(s.prompt)}</div>
+      <div class="speak-text">${qaSec ? renderPromptQA(s.prompt) : nl2br(s.prompt)}</div>
       <p class="muted small">💡 ${esc(task.hint)}</p>
     </div>`;
 
@@ -335,6 +338,12 @@ function renderRecorder(main, s, task, head, audioUrl) {
   btnExam.onclick = async () => {
     if (!(await openMic())) return;
     setBusy(true);
+    const qa = main.querySelector('.qa');
+    if (qa) { // câu hỏi nghe: đọc câu hỏi → 3 giây chuẩn bị → tự ghi âm
+      phase.textContent = '🔊 Nghe câu hỏi…';
+      playQA(qa, { onPrepEnd: startRecording });
+      return;
+    }
     countdown(task.prep, '⏳ Chuẩn bị', 'prep', startRecording);
   };
   btnNow.onclick = async () => {

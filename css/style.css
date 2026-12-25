@@ -515,3 +515,19 @@ b.pat, b.pat .say { color: #d62e4a; font-weight: 800; }
 .bad-ex { color: #b42d45; text-decoration: line-through; text-decoration-color: #e5566f88; }
 ul.samples { margin: .2rem 0; padding-left: 1.1rem; }
 .vis-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+
+/* 🔊 câu hỏi nghe (Speaking Q5–7) */
+.qa { border: 1px dashed #bfe3cb; border-radius: 12px; padding: .6rem .8rem; margin: .5rem 0; background: #fbfffc; }
+.qa-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.qa-label { font-size: 1.05rem; color: var(--brand); }
+.qa-play { font-weight: 800; }
+.qa-clock { font-weight: 800; font-variant-numeric: tabular-nums; }
+.qa.prep .qa-clock { color: #b7791f; }
+.qa.talk .qa-clock { color: #d62e4a; }
+.qa.over .qa-clock { color: #a0281b; }
+.qa.talk { border-color: #d62e4a; background: #fff7f8; }
+.qa-show { margin-top: .4rem; }
+.qa-show summary { cursor: pointer; color: var(--muted); font-size: .92rem; }
+.qa-text { font-weight: 700; margin: .3rem 0 0; }
+.qa-run { margin: .3rem 0 .6rem; }
+.situation { background: var(--brand-soft, #eef9f1); border-radius: 10px; padding: .6rem .8rem; }

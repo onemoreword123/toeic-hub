@@ -16,7 +16,7 @@ function pickVoice() {
   return us.find((v) => /natural|google|samantha|aria|jenny|ava/i.test(v.name)) || us[0]
     || voices.find((v) => /^en[-_]GB/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
 }
-export function speak(text, rate = 0.85) {
+export function speak(text, rate = 0.85, onend) {
   if (!hasTTS) { toast('Trình duyệt này không hỗ trợ đọc to. Hãy dùng Chrome, Edge hoặc Safari.', 'err'); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(String(text).replace(/-/g, '').replace(/\*/g, ''));
@@ -24,6 +24,7 @@ export function speak(text, rate = 0.85) {
   u.rate = rate;
   const v = pickVoice();
   if (v) u.voice = v;
+  if (onend) u.onend = onend;
   speechSynthesis.speak(u);
 }
 const sayBtn = (text, label = '🔊') =>
