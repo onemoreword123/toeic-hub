@@ -1,7 +1,7 @@
 // Lesson 9 — Speaking Q7 (30 giây) · Ý + Lý do + Ví dụ
 // Nội dung bài học (không chứa đáp án chấm điểm — đáp án nằm trong database).
 // Câu hỏi các bộ đề: học sinh bấm 🔊 để nghe, không hiện chữ (có nút hiện câu hỏi nếu không nghe được).
-import { S, c, vocab, numbered, sampleTable, EXAMS, examEx, kit } from './_speak-kit.js';
+import { S, c, vocab, numbered, sampleTable, EXAMS, examEx, kit } from './speak-kit.js';
 
 const P = (x) => `img/lesson-09/photo-${x}.jpg`;
 const say = (t) => S(t.replace(/\*\*(.+?)\*\*/g, '<b class="pat">$1</b>'), t.replace(/\*\*/g, ''));

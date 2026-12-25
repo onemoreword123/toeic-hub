@@ -1,7 +1,7 @@
 // Lesson 7 — Speaking Q5–7 Respond to questions · Câu hỏi Wh-, Yes / No và kỹ thuật lặp lại câu hỏi
 // Nội dung bài học (không chứa đáp án chấm điểm — đáp án nằm trong database).
 // Câu hỏi các bộ đề: học sinh bấm 🔊 để nghe, không hiện chữ (có nút hiện câu hỏi nếu không nghe được).
-import { S, c, vocab, numbered, sampleTable, qList, EXAMS, examEx, kit } from './_speak-kit.js';
+import { S, c, vocab, numbered, sampleTable, qList, EXAMS, examEx, kit } from './speak-kit.js';
 
 const P = (x) => `img/lesson-07/photo-${x}.jpg`;
 const FREQ = [['once a week', '/ˌwʌns ə ˈwiːk/'], ['twice a month', '/ˌtwaɪs ə ˈmʌnθ/'], ['three times a year', '/ˌθriː taɪmz ə ˈjɪə/'],
